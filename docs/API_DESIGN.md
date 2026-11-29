@@ -14,6 +14,8 @@ endpoint is implemented, it moves into `api/v1.md`.
 - Errors: `{"error": {"code": "snake_case", "message": "…", "details": {…}}}`; codes are stable
   and translated in the UI. HTTP status: 400 validation, 401, 403, 404, 409 conflict/locked,
   422 rejected by validator (e.g. `testparm`), 429, 503 helper unavailable.
+- Language: texts are Czech; with `Accept-Language: en…` the service translates every string of the
+  JSON response through the catalog in `backend/internal/i18n` and sets `Content-Language: en`.
 - Objects are addressed by stable IDs, never by device paths: disks `ata-…`/`usb-…`/`wwn-…`
   (by-id name), partitions by `PARTUUID`, shares/users/groups by name, services by allowlist key.
 - Lists are paged when unbounded: `?limit=&cursor=`; response `{"items": [], "nextCursor": null}`.

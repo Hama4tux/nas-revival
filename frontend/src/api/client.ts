@@ -1,3 +1,5 @@
+import { lang } from '../i18n';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -22,7 +24,7 @@ export async function api<T>(
   opts: { method?: string; body?: unknown; quiet401?: boolean; signal?: AbortSignal } = {},
 ): Promise<T> {
   const method = opts.method ?? 'GET';
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': lang };
   if (method !== 'GET') headers['X-Requested-With'] = 'nas-revival';
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
 

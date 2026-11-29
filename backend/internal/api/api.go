@@ -2,6 +2,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -17,6 +18,7 @@ import (
 	"nas-revival/backend/internal/audit"
 	"nas-revival/backend/internal/auth"
 	"nas-revival/backend/internal/helper"
+	"nas-revival/backend/internal/i18n"
 	"nas-revival/backend/internal/smart"
 	"nas-revival/backend/internal/system"
 )
@@ -158,7 +160,7 @@ func (s *Server) Handler() http.Handler {
 	})
 
 	root := http.NewServeMux()
-	root.Handle("/api/", noStore(csrf(api)))
+	root.Handle("/api/", noStore(language(csrf(api))))
 	if s.UI != nil {
 		root.Handle("/", s.UI)
 	}
@@ -364,10 +366,32 @@ func (s *Server) smart(w http.ResponseWriter, r *http.Request) {
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	if lang := w.Header().Get("Content-Language"); lang != "" {
+		var buf bytes.Buffer
+		if err := json.NewEncoder(&buf).Encode(v); err != nil {
+			slog.Warn("encode response failed", "err", err)
+		}
+		w.WriteHeader(status)
+		if _, err := w.Write(i18n.JSON(lang, buf.Bytes())); err != nil && !errors.Is(err, http.ErrHandlerTimeout) {
+			slog.Warn("write response failed", "err", err)
+		}
+		return
+	}
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(v); err != nil && !errors.Is(err, http.ErrHandlerTimeout) {
 		slog.Warn("write response failed", "err", err)
 	}
+}
+
+// language marks API responses for English clients; writeJSON translates them (package i18n).
+func language(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Vary", "Accept-Language")
+		if lang := i18n.FromRequest(r); lang != "" {
+			w.Header().Set("Content-Language", lang)
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func writeError(w http.ResponseWriter, status int, code, msg string) {

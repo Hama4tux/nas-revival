@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-29
+- Angličtina, 2. část: v anglickém rozhraní jsou anglicky i texty, které posílá služba NASu – chybové hlášky při ukládání, názvy služeb, výsledky úloh, upozornění a záznamy auditu (i ty uložené dřív). Prohlížeč posílá zvolený jazyk (`Accept-Language`), služba přeloží české texty v odpovědi podle anglického katalogu (`backend/internal/i18n`, 652 textů, šablony s proměnnými částmi). Kód dál píše česky; test hlídá, že každý český text ve zdrojácích má překlad. Bez hlavičky (curl, skripty) zůstává čeština. Nasazeno a ověřeno na NASu odpovědí bez přihlášení; překlad je strojový. Česky zůstává ukázkový režim (demo) a texty systémového deníku od jiných programů.
 - Angličtina ve webovém rozhraní (W5.5, 1. část): všechny texty rozhraní jsou přeložené do angličtiny. V horní liště (a na přihlašovací stránce) je přepínač jazyka CZ/EN; volba se pamatuje v prohlížeči, bez ní rozhoduje jazyk prohlížeče (čeština a slovenština → česky, jinak anglicky). Čísla a data se v angličtině píšou ve tvaru 29/11/2026 a 24hodinovým časem. Přepnutí jazyka znovu načte stránku. Zatím česky zůstávají hlášky a názvy, které posílá samotná služba NASu (např. chybové zprávy při ukládání, názvy služeb, texty upozornění) – ty přijdou v další části. Ověřeno testy (anglický slovník má stejné klíče jako český) a buildem.
 
 ## 2026-11-27

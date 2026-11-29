@@ -1,3 +1,4 @@
+import { lang } from '../i18n';
 import { ApiError } from '../api/client';
 
 /** One upload: PUT of the raw file with progress. fetch() has no upload progress, hence XMLHttpRequest. */
@@ -7,6 +8,7 @@ const xhrUpload: UploadFn = (url, file, onProgress, signal) => new Promise((reso
   const x = new XMLHttpRequest();
   x.open('PUT', url);
   x.setRequestHeader('X-Requested-With', 'nas-revival');
+  x.setRequestHeader('Accept-Language', lang);
   x.setRequestHeader('Content-Type', 'application/octet-stream');
   x.upload.onprogress = (e) => onProgress(e.loaded);
   x.onload = () => {

@@ -159,3 +159,18 @@ func TestSecurityHeadersAndRouting(t *testing.T) {
 		t.Fatal("wrong method accepted")
 	}
 }
+
+func TestEnglishErrors(t *testing.T) {
+	h := newServer(t)
+	rec := do(h, "GET", "/api/v1/nonexistent", "", map[string]string{"Accept-Language": "en-GB,cs;q=0.5"}, nil)
+	if got := rec.Header().Get("Content-Language"); got != "en" {
+		t.Fatalf("Content-Language %q", got)
+	}
+	if !strings.Contains(rec.Body.String(), "Unknown request.") {
+		t.Errorf("not translated: %s", rec.Body.String())
+	}
+	rec = do(h, "GET", "/api/v1/nonexistent", "", map[string]string{"Accept-Language": "cs"}, nil)
+	if !strings.Contains(rec.Body.String(), "Neznámý požadavek.") {
+		t.Errorf("Czech changed: %s", rec.Body.String())
+	}
+}
