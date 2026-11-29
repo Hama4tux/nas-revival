@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 import type { PowerEvent, PowerState } from '../api/types';
 
 export type SegmentKind = 'active' | 'asleep' | 'untracked';
@@ -30,5 +31,5 @@ export function recentChanges(events: PowerEvent[], n: number): PowerEvent[] {
 }
 
 export function perDay(v: number): string {
-  return v.toLocaleString('cs-CZ', { maximumFractionDigits: v < 10 ? 1 : 0 });
+  return v.toLocaleString(locale, { maximumFractionDigits: v < 10 ? 1 : 0 });
 }

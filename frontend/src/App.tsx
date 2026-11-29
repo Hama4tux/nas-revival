@@ -19,7 +19,7 @@ import { TasksPage } from './components/TasksPage';
 import { UsersPage } from './components/UsersPage';
 import { useNetworkSettings } from './hooks/useNetworkSettings';
 import { useRoute } from './hooks/useRoute';
-import { cs } from './i18n/cs';
+import { tr } from './i18n';
 import { canRead, routeFor } from './lib/roles';
 
 type Auth = 'checking' | 'out' | 'in';
@@ -63,10 +63,10 @@ export function App() {
   // After a restart the session is gone; a full reload starts from the login screen.
   if (powering) return <GoingDown action={powering} onBack={() => location.reload()} />;
   if (auth === 'checking') {
-    return <p role="status" className="p-8 text-center text-muted-foreground">{cs.login.checking}</p>;
+    return <p role="status" className="p-8 text-center text-muted-foreground">{tr.login.checking}</p>;
   }
   if (auth === 'out') return <Login onSuccess={() => void check()} />;
-  const page = route === 'overview' ? { title: cs.overview.title, subtitle: cs.overview.subtitle } : cs.pages[route];
+  const page = route === 'overview' ? { title: tr.overview.title, subtitle: tr.overview.subtitle } : tr.pages[route];
   // Only an administrator can confirm a pending network change.
   const pending = role === 'admin' ? net.data?.pending ?? null : null;
   async function confirmPending() {

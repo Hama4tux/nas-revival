@@ -1,9 +1,9 @@
 import { Activity, CalendarClock, Files, Gauge, FolderOpen, HardDrive, LayoutDashboard, Network, ScrollText, Settings, UserRound, Users, type LucideIcon } from 'lucide-react';
 import type { Role } from '../api/types';
-import type { cs } from '../i18n/cs';
+import type { tr } from '../i18n';
 import { canRead } from '../lib/roles';
 
-export interface NavApp { key: keyof typeof cs.nav; icon: LucideIcon; ready: boolean; tone: string; href?: string }
+export interface NavApp { key: keyof typeof tr.nav; icon: LucideIcon; ready: boolean; tone: string; href?: string }
 
 /** Sections of the admin UI; all are ready. Order follows the sidebar. */
 export const apps: NavApp[] = [

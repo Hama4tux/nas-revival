@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { NetInterface, NetRoute, NetworkInfo, NetworkSettings } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { DASH, formatSpeed } from '../lib/format';
 import { hostnameError, hostnameLong, normalizeHostname } from '../lib/hostname';
 import { Badge } from './ui/badge';
@@ -14,18 +14,18 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.netInfo;
+const t = tr.netInfo;
 const dl = 'grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-1 text-sm';
 /** More carrier changes since boot than a plug-in or two suggests a bad cable or port. */
 const FLAP_WARN = 10;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function InterfaceRow({ it }: { it: NetInterface }) {
@@ -101,7 +101,7 @@ function RenameDialog({ current, onClose, onDone }: { current: string; onClose: 
   return (
     <Dialog title={t.renameTitle} onClose={onClose} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
         <Button type="submit" form="rename-form" disabled={busy || same}>{busy ? t.renaming : t.renameSave}</Button>
       </>}>
       <form id="rename-form" onSubmit={(e) => void save(e)} noValidate className="space-y-3">

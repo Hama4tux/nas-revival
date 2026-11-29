@@ -2,7 +2,7 @@
 
 Visual direction: inspired by Synology DSM (launcher, coloured app icons, desktop-like dashboard),
 but simpler. Existing UI ([frontend/](../frontend/README.md)): dark default + light theme, sidebar on
-desktop, tile launcher on mobile, Czech texts in `src/i18n/cs.ts`, apps registered in
+desktop, tile launcher on mobile, texts in `src/i18n/cs.ts` and `src/i18n/en.ts`, apps registered in
 `src/components/nav.ts` with `ready` flag (unready = disabled tile).
 
 ## Information architecture

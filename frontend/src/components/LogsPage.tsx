@@ -2,7 +2,7 @@ import { Download, RefreshCw, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { LogCategory, LogEntry, LogList, LogRetention, ServiceList } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { formatBytes } from '../lib/format';
 import {
   LOG_CATEGORIES, LOG_MAX_RETENTION, LOG_MAX_USE, LOG_PRESETS, LOG_TEXT_MAX, auditActionLabel, buildLogQuery, defaultFilters, exportFilename, exportText,
@@ -15,17 +15,17 @@ import { Widget } from './ui/card';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.logs;
+const t = tr.logs;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-2 text-sm';
 const time = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('cs-CZ');
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(locale);
 };
 
 function loadMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 504) return t.timeout;
     if (e.status === 400 && e.message) return e.message;
   }
@@ -254,7 +254,7 @@ function RetentionPanel({ readOnly }: { readOnly: boolean }) {
     try {
       const v = await api<LogRetention>('/logs/retention', { method: 'PUT', body: form });
       setSaved(v); setForm({ maxUse: v.maxUse, maxRetention: v.maxRetention }); setOk(true);
-    } catch (x) { setErr(x instanceof ApiError && x.status === 0 ? cs.errors.network : x instanceof ApiError && x.status === 400 && x.message ? x.message : r.saveError); }
+    } catch (x) { setErr(x instanceof ApiError && x.status === 0 ? tr.errors.network : x instanceof ApiError && x.status === 400 && x.message ? x.message : r.saveError); }
     finally { setBusy(false); }
   }
 

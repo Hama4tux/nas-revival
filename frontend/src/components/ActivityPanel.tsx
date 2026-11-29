@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ActivityDisk, DiskActivity, StorageDisk } from '../api/types';
 import { useCountdown } from '../hooks/useCountdown';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { activityTitle, busyFirst, DURATIONS, isWarning, perMinute, relevantPartitions, sortHints } from '../lib/activity';
 import { formatBytes } from '../lib/format';
 import { Badge } from './ui/badge';
@@ -11,12 +11,12 @@ import { Button } from './ui/button';
 import { Widget } from './ui/card';
 import { Progress } from './ui/progress';
 
-const t = cs.activity;
+const t = tr.activity;
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 409) return e.message;
   }
   return t.error;
@@ -30,7 +30,7 @@ function DiskResult({ d, seconds, storage }: { d: ActivityDisk; seconds: number;
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <h3 className="font-medium">{activityTitle(d, storage)}</h3>
         <span className="font-mono text-xs text-muted-foreground">{d.name}</span>
-        {d.system && <Badge variant="success">{cs.storage.systemDisk}</Badge>}
+        {d.system && <Badge variant="success">{tr.storage.systemDisk}</Badge>}
       </div>
       <p className="mt-1 text-sm tabular-nums">
         {d.readOps + d.writeOps === 0 ? t.nothing : <>
@@ -73,7 +73,7 @@ function DiskResult({ d, seconds, storage }: { d: ActivityDisk; seconds: number;
 function Results({ r, storage }: { r: DiskActivity; storage: StorageDisk[] | null }) {
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{t.measuredAt(new Date(r.startedAt).toLocaleString('cs-CZ'), r.seconds)}</p>
+      <p className="text-sm text-muted-foreground">{t.measuredAt(new Date(r.startedAt).toLocaleString(locale), r.seconds)}</p>
       <div className="grid gap-3 md:grid-cols-2">
         {busyFirst(r.disks).map((d) => <DiskResult key={d.name} d={d} seconds={r.seconds} storage={storage} />)}
       </div>

@@ -4,7 +4,7 @@ import { api, ApiError } from '../api/client';
 import type { ConfigDetail, ConfigEntry, ConfigFileDiff, ConfigHistory as History_, ConfigImportPreview, ConfigImportResult, ConfigRollbackResult } from '../api/types';
 import { compactDiff, diffStats, driftedFiles, filesToRestore, readArchive } from '../lib/config';
 import { formatBytes } from '../lib/format';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -13,21 +13,21 @@ import { Field } from './ui/field';
 import { Skeleton } from './ui/skeleton';
 import { FirewallPendingBox } from './FirewallPanel';
 
-const t = cs.config;
+const t = tr.config;
 const dt = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString('cs-CZ');
+  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString(locale);
 };
 const fileLabel = (id: string) => t.files[id] ?? id;
 const kindVariant = { baseline: 'neutral', change: 'success', manual: 'warning', rollback: 'neutral', import: 'neutral' } as const;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 404 || e.status === 409) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 /** The result message with the confirmations a restored network or firewall part still waits for. */
@@ -97,14 +97,14 @@ function VersionDialog({ id, onClose, onDone }: { id: number; onClose: () => voi
   return (
     <Dialog title={t.dialogTitle(id)} onClose={onClose} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
         <Button type="button" onClick={() => void restore()} disabled={busy || !canRestore}>
           <RotateCcw className="h-4 w-4" aria-hidden />{busy ? t.restoring : t.confirm}
         </Button>
       </>}>
       {!detail ? (
         loadErr ? <p role="alert" className="text-danger">{loadErr}</p>
-          : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>
+          : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>
       ) : (
         <>
           <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -181,7 +181,7 @@ function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone: (r: Co
   return (
     <Dialog title={t.importTitle} onClose={onClose} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
         <Button type="button" onClick={() => void submit()} disabled={busy || !canImport}>
           <Upload className="h-4 w-4" aria-hidden />{busy && archive ? t.importing : t.importConfirm}
         </Button>
@@ -259,7 +259,7 @@ export function ConfigHistoryWidget({ className, readOnly = false }: { className
       )}
       {!data ? (
         failed ? <p role="alert" className="mt-3 text-sm text-danger">{t.loadError}</p>
-          : <div aria-busy="true" aria-label={cs.common.loading} className="mt-3"><Skeleton className="h-32 w-full" /></div>
+          : <div aria-busy="true" aria-label={tr.common.loading} className="mt-3"><Skeleton className="h-32 w-full" /></div>
       ) : (
         <>
           {drifted.length > 0 && (

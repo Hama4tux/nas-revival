@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { cn } from '../lib/utils';
 import { appsFor } from './nav';
 import type { Route } from '../hooks/useRoute';
@@ -28,12 +28,12 @@ export function Launcher({ onClose, route, role }: { onClose: () => void; route:
   return (
     <div className="fixed inset-0 top-14 z-40 lg:hidden" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
-        ref={ref} role="dialog" aria-modal="true" aria-label={cs.shell.menuTitle} onKeyDown={onKeyDown}
+        ref={ref} role="dialog" aria-modal="true" aria-label={tr.shell.menuTitle} onKeyDown={onKeyDown}
         className="pop glass h-full overflow-y-auto bg-card/90 p-5 backdrop-blur-xl sm:m-2 sm:h-auto sm:max-h-[calc(100vh-4rem)] sm:w-[26rem] sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{cs.shell.menuTitle}</h2>
-          <button type="button" onClick={onClose} aria-label={cs.shell.closeMenu}
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{tr.shell.menuTitle}</h2>
+          <button type="button" onClick={onClose} aria-label={tr.shell.closeMenu}
             className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-muted sm:hidden">
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -45,8 +45,8 @@ export function Launcher({ onClose, route, role }: { onClose: () => void; route:
                 <span className={cn('flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md', tone, !ready && 'opacity-45 saturate-50')}>
                   <Icon className="h-7 w-7" aria-hidden />
                 </span>
-                <span className={ready ? '' : 'text-muted-foreground'}>{cs.nav[key]}</span>
-                {!ready && <span className="rounded-full bg-muted px-1.5 py-px text-[10px] leading-tight text-muted-foreground">{cs.shell.soon}</span>}
+                <span className={ready ? '' : 'text-muted-foreground'}>{tr.nav[key]}</span>
+                {!ready && <span className="rounded-full bg-muted px-1.5 py-px text-[10px] leading-tight text-muted-foreground">{tr.shell.soon}</span>}
               </>
             );
             const cls = cn('relative flex w-full flex-col items-center gap-1.5 rounded-xl p-2 text-center text-xs font-medium',

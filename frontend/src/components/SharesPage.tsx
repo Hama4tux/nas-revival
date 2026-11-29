@@ -4,7 +4,7 @@ import { api, ApiError } from '../api/client';
 import type {
   PrincipalKind, RecycleCleanupResult, Share, ShareAccess, ShareDeleteResult, ShareInfo, ShareList, SharePermission, ShareVolume,
 } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { formatBytes } from '../lib/format';
 import {
   accessChoices, addPermission, daysProblem, descriptionProblem, permissionsProblem, removePermission, shareNameProblem, toShare,
@@ -18,16 +18,16 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.shares;
+const t = tr.shares;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-3 text-sm';
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 /** Runs one request with busy/error state; the dialog closes only on success. */
@@ -49,7 +49,7 @@ function Footer({ busy, onClose, label, busyLabel, disabled, destructive }: {
 }) {
   return (
     <>
-      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
       <Button type="submit" form="shares-form" variant={destructive ? 'destructive' : 'default'} disabled={busy || disabled}>
         {busy ? busyLabel : label}
       </Button>
@@ -166,8 +166,8 @@ function ShareDialog({ share, list, onClose, onDone }: {
 
   return (
     <Dialog title={creating ? t.form.createTitle : t.form.editTitle(s.name)} onClose={onClose} busy={a.busy}
-      footer={<Footer busy={a.busy} onClose={onClose} label={creating ? t.form.create : cs.common.save}
-        busyLabel={creating ? t.form.creating : cs.common.saving} />}>
+      footer={<Footer busy={a.busy} onClose={onClose} label={creating ? t.form.create : tr.common.save}
+        busyLabel={creating ? t.form.creating : tr.common.saving} />}>
       <form id="shares-form" onSubmit={submit} className="space-y-3" noValidate>
         {creating ? (
           <>
@@ -366,8 +366,8 @@ export function SharesPage({ readOnly }: { readOnly: boolean }) {
 
   if (!data) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
 
   return (

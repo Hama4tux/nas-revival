@@ -2,7 +2,7 @@ import { LogOut, MonitorSmartphone, RefreshCw, ShieldAlert } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { FindingStatus, SecurityAdvisor, SecurityFinding, WebSession, WebSessions } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -10,10 +10,10 @@ import { Dialog } from './ui/dialog';
 import { FirewallPanel } from './FirewallPanel';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.sec;
+const t = tr.sec;
 const dt = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString('cs-CZ');
+  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString(locale);
 };
 const variant: Record<FindingStatus, 'danger' | 'warning' | 'neutral' | 'success'> =
   { crit: 'danger', warn: 'warning', info: 'neutral', ok: 'success', unknown: 'neutral' };
@@ -42,7 +42,7 @@ function AdvisorWidget() {
     <Widget id="sec-advisor" title={t.advisor} icon={<ShieldAlert />} className="lg:col-span-5"
       right={data && <Badge variant={bad === 0 ? 'success' : 'warning'}>{t.summary(bad)}</Badge>}>
       {!data ? (failed ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-        : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>) : (
+        : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>) : (
         <>
           {bad === 0 && <p className="mb-3 text-sm text-success">{t.allOk}</p>}
           <ul className="divide-y divide-border">
@@ -99,7 +99,7 @@ function SessionsWidget({ onSelfRevoked }: { onSelfRevoked: () => void }) {
         setMsg({ ok: true, text: t.revokedOthers(r.revoked) });
       }
     } catch (e) {
-      setMsg({ ok: false, text: e instanceof ApiError && e.status === 404 ? t.gone : cs.errors.generic });
+      setMsg({ ok: false, text: e instanceof ApiError && e.status === 404 ? t.gone : tr.errors.generic });
     } finally {
       setBusy(false); setConfirm(null); load();
     }
@@ -109,7 +109,7 @@ function SessionsWidget({ onSelfRevoked }: { onSelfRevoked: () => void }) {
   return (
     <Widget id="sec-sessions" title={t.sessions} icon={<MonitorSmartphone />} className="lg:col-span-5">
       {!data ? (failed ? <p role="alert" className="text-sm text-danger">{t.sessionsLoadError}</p>
-        : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-24 w-full" /></div>) : (
+        : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-24 w-full" /></div>) : (
         <>
           <p className="mb-2 text-sm text-muted-foreground">
             {t.sessionsHint(Math.round(data.idleTimeoutSeconds / 60), Math.round(data.absoluteTimeoutSeconds / 3600))}
@@ -143,7 +143,7 @@ function SessionsWidget({ onSelfRevoked }: { onSelfRevoked: () => void }) {
       {confirm && (
         <Dialog title={confirm.kind === 'one' ? t.revokeTitle : t.revokeOthersTitle} onClose={() => setConfirm(null)} busy={busy}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setConfirm(null)} disabled={busy}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setConfirm(null)} disabled={busy}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void run()} disabled={busy}>{t.revoke}</Button>
           </>}>
           {confirm.kind === 'one' ? (

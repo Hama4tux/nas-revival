@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { cs } from '../../i18n/cs';
+import { tr } from '../../i18n';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -36,7 +36,7 @@ export function Dialog({ title, onClose, children, footer, busy }: {
         className="pop glass flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-card sm:max-w-lg sm:rounded-2xl">
         <div className="flex items-center gap-3 border-b border-border/70 px-4 py-3">
           <h2 id={titleId} className="font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} disabled={busy} aria-label={cs.common.close}
+          <button type="button" onClick={onClose} disabled={busy} aria-label={tr.common.close}
             className="ml-auto flex h-8 w-8 items-center justify-center rounded-md hover:bg-muted disabled:opacity-50">
             <X className="h-5 w-5" aria-hidden />
           </button>

@@ -1,4 +1,4 @@
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { SHARE_NAME_RE } from './shares';
 import type { BackupParams, Task, TaskDef, TaskRun, TaskSchedule, TaskType, TaskWeekday } from '../api/types';
 
@@ -12,16 +12,16 @@ const ID_RE = /^[a-z0-9]{1,16}$/;
 const DISK_RE = /^[A-Za-z0-9._:-]{1,128}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export const weekdayShort = (d: TaskWeekday) => cs.tasks.weekdayShort[d];
+export const weekdayShort = (d: TaskWeekday) => tr.tasks.weekdayShort[d];
 
 /** Weekdays in canonical Mon..Sun order. */
 export const sortDays = (days: TaskWeekday[]): TaskWeekday[] => WEEKDAYS.filter((d) => days.includes(d));
 
 /** "Denně v 03:30", "Po, Čt v 03:30", "Každý měsíc 1. v 02:00". */
 export function scheduleLabel(s: TaskSchedule): string {
-  if (s.kind === 'daily') return cs.tasks.fmt.daily(s.time);
-  if (s.kind === 'weekly') return cs.tasks.fmt.weekly(sortDays(s.weekdays ?? []).map(weekdayShort).join(', '), s.time);
-  return cs.tasks.fmt.monthly(s.day ?? '', s.time);
+  if (s.kind === 'daily') return tr.tasks.fmt.daily(s.time);
+  if (s.kind === 'weekly') return tr.tasks.fmt.weekly(sortDays(s.weekdays ?? []).map(weekdayShort).join(', '), s.time);
+  return tr.tasks.fmt.monthly(s.day ?? '', s.time);
 }
 
 export const timeOk = (t: string) => TIME_RE.test(t);
@@ -48,7 +48,7 @@ export const relPathOk = (p: string) => p.length <= 128 && PATH_RE.test(p) && !p
 const intIn = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
 
 function validateBackup(b: BackupParams | undefined, e: TaskErrors) {
-  const v = cs.tasks.v;
+  const v = tr.tasks.v;
   if (!b) { e.host = v.host; return; }
   if (!b.dest || !SHARE_NAME_RE.test(b.dest.share)) e.destShare = v.destShare;
   if (b.dest?.folder && !SHARE_NAME_RE.test(b.dest.folder.trim())) e.destFolder = v.destFolder;
@@ -70,7 +70,7 @@ function validateBackup(b: BackupParams | undefined, e: TaskErrors) {
 
 /** Mirrors the backend validation of a single task (messages are Czech). */
 export function validateTask(t: TaskDef): TaskErrors {
-  const v = cs.tasks.v;
+  const v = tr.tasks.v;
   const e: TaskErrors = {};
   const name = t.name.trim();
   if (name === '') e.name = v.name;
@@ -101,7 +101,7 @@ export const taskOk = (t: TaskDef) => Object.keys(validateTask(t)).length === 0;
 
 /** Error for the whole list (count limit, unique ids); undefined when fine. */
 export function listError(tasks: TaskDef[]): string | undefined {
-  const v = cs.tasks.v;
+  const v = tr.tasks.v;
   if (tasks.length > MAX_TASKS) return v.tooMany(MAX_TASKS);
   const ids = tasks.map((t) => t.id).filter((i) => i !== '');
   if (new Set(ids).size !== ids.length) return v.dupIds;
@@ -153,34 +153,34 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** "14. 3. 2026 v 03:30" in local time, or a dash. */
 export function formatWhen(iso: string | null | undefined): string {
-  if (!iso) return cs.tasks.fmt.dash;
+  if (!iso) return tr.tasks.fmt.dash;
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return cs.tasks.fmt.dash;
-  return cs.tasks.fmt.when(`${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`);
+  if (Number.isNaN(d.getTime())) return tr.tasks.fmt.dash;
+  return tr.tasks.fmt.when(tr.fmt.date(d.getDate(), d.getMonth() + 1, d.getFullYear()), `${pad(d.getHours())}:${pad(d.getMinutes())}`);
 }
 
 /** Whole-second duration as "42 s", "5 min 3 s", "2 h 10 min". */
 export function formatDuration(startIso: string, endIso: string): string {
   const ms = new Date(endIso).getTime() - new Date(startIso).getTime();
-  if (!Number.isFinite(ms) || ms < 0) return cs.tasks.fmt.dash;
+  if (!Number.isFinite(ms) || ms < 0) return tr.tasks.fmt.dash;
   const s = Math.round(ms / 1000);
-  if (s < 60) return cs.tasks.fmt.sec(s);
+  if (s < 60) return tr.tasks.fmt.sec(s);
   const m = Math.floor(s / 60);
-  if (m < 60) return cs.tasks.fmt.minSec(m, s % 60);
+  if (m < 60) return tr.tasks.fmt.minSec(m, s % 60);
   const h = Math.floor(m / 60);
-  return cs.tasks.fmt.hourMin(h, m % 60);
+  return tr.tasks.fmt.hourMin(h, m % 60);
 }
 
 /** Relative next-run text: "za 5 min", "za 3 h", otherwise the date. */
 export function nextRunLabel(iso: string | null, now = Date.now()): string {
-  if (!iso) return cs.tasks.fmt.dash;
+  if (!iso) return tr.tasks.fmt.dash;
   const diff = new Date(iso).getTime() - now;
-  if (!Number.isFinite(diff)) return cs.tasks.fmt.dash;
-  if (diff <= 0) return cs.tasks.fmt.soon;
+  if (!Number.isFinite(diff)) return tr.tasks.fmt.dash;
+  if (diff <= 0) return tr.tasks.fmt.soon;
   const min = Math.round(diff / 60000);
-  if (min < 1) return cs.tasks.fmt.soon;
-  if (min < 60) return cs.tasks.fmt.inMin(min, formatWhen(iso));
-  if (min < 24 * 60) return cs.tasks.fmt.inHours(Math.round(min / 60), formatWhen(iso));
+  if (min < 1) return tr.tasks.fmt.soon;
+  if (min < 60) return tr.tasks.fmt.inMin(min, formatWhen(iso));
+  if (min < 24 * 60) return tr.tasks.fmt.inHours(Math.round(min / 60), formatWhen(iso));
   return formatWhen(iso);
 }
 
@@ -189,21 +189,21 @@ const dayStart = (ms: number) => { const d = new Date(ms); d.setHours(0, 0, 0, 0
 /** Compact time for list columns: "dnes 05:00", "zítra 05:00", "včera 05:00", otherwise "24. 11. 05:00". */
 export function shortWhen(iso: string | null | undefined, now = Date.now()): string {
   const d = iso ? new Date(iso) : null;
-  if (!d || Number.isNaN(d.getTime())) return cs.tasks.fmt.dash;
+  if (!d || Number.isNaN(d.getTime())) return tr.tasks.fmt.dash;
   const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const days = Math.round((dayStart(d.getTime()) - dayStart(now)) / 86_400_000);
-  const rel = cs.tasks.fmt.relDay[String(days)];
-  return rel ? `${rel} ${time}` : `${d.getDate()}. ${d.getMonth() + 1}. ${time}`;
+  const rel = tr.tasks.fmt.relDay[String(days)];
+  return rel ? `${rel} ${time}` : `${tr.fmt.dayMonth(d.getDate(), d.getMonth() + 1)} ${time}`;
 }
 
 /** Compact next run: "za 5 min", "za 7 h", otherwise shortWhen. */
 export function nextRunShort(iso: string | null, now = Date.now()): string {
-  if (!iso) return cs.tasks.fmt.dash;
+  if (!iso) return tr.tasks.fmt.dash;
   const min = Math.round((new Date(iso).getTime() - now) / 60000);
-  if (!Number.isFinite(min)) return cs.tasks.fmt.dash;
-  if (min < 1) return cs.tasks.fmt.soon;
-  if (min < 60) return cs.tasks.fmt.inMinShort(min);
-  if (min < 12 * 60) return cs.tasks.fmt.inHoursShort(Math.round(min / 60));
+  if (!Number.isFinite(min)) return tr.tasks.fmt.dash;
+  if (min < 1) return tr.tasks.fmt.soon;
+  if (min < 60) return tr.tasks.fmt.inMinShort(min);
+  if (min < 12 * 60) return tr.tasks.fmt.inHoursShort(Math.round(min / 60));
   return shortWhen(iso, now);
 }
 
@@ -232,8 +232,8 @@ export function taskSummary(t: TaskDef): string {
 }
 
 function taskSummaryRaw(t: TaskDef): string {
-  const type = cs.tasks.types[t.type] ?? t.type;
-  if (t.type === 'smart' && t.smart) return `${type}, ${cs.tasks.testShort[t.smart.test]} test`;
+  const type = tr.tasks.types[t.type] ?? t.type;
+  if (t.type === 'smart' && t.smart) return `${type}, ${tr.tasks.testShort[t.smart.test]} test`;
   if (t.type === 'backup-pull' && t.backup) {
     const d = t.backup.dest;
     return `${type}: ${t.backup.user}@${t.backup.host}${d?.share ? ` → ${d.share}${d.folder ? `/${d.folder}` : ''}` : ''}`;

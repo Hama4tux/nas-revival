@@ -1,5 +1,5 @@
 import type { UsbDisk, UsbPartition } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 
 export type UsbState = 'mounted' | 'blocked' | 'ready';
 
@@ -11,7 +11,7 @@ export const usbTitle = (d: UsbDisk) => [d.vendor, d.model].filter((s) => s.trim
 
 /** Short line describing a partition's filesystem. */
 export function usbFsLine(p: UsbPartition): string {
-  const fs = p.fsType === 'vfat' ? 'FAT' : p.fsType === '' ? cs.usb.noFs : p.fsType;
+  const fs = p.fsType === 'vfat' ? 'FAT' : p.fsType === '' ? tr.usb.noFs : p.fsType;
   return p.label ? `${fs} · ${p.label}` : fs;
 }
 

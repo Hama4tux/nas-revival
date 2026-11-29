@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../api/client';
 import type { MonitorHistory, MonitorSample } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { formatBytes, formatNumber, formatPercent, ratioPercent } from '../lib/format';
 import { cpuBusy, mergeHistory, monitorPath, names, peak, seriesOf, sum } from '../lib/monitor';
 import { formatRate } from '../lib/netrate';
@@ -13,7 +13,7 @@ import { Progress } from './ui/progress';
 import { ProcessesPanel } from './ProcessesPanel';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.monitor;
+const t = tr.monitor;
 
 function Row({ label, value, hint }: { label: ReactNode; value: string; hint?: string }) {
   return (
@@ -195,7 +195,7 @@ function ResourcesPanel() {
         {error.status === 503 ? t.unavailable : t.loadError}
       </div>
     ) : (
-      <div className="grid gap-4 lg:grid-cols-2" aria-busy="true" aria-label={cs.common.loading}>
+      <div className="grid gap-4 lg:grid-cols-2" aria-busy="true" aria-label={tr.common.loading}>
         <Skeleton className="h-72 rounded-xl" /><Skeleton className="h-72 rounded-xl" />
       </div>
     );
@@ -232,7 +232,7 @@ export function MonitorPage({ readOnly }: { readOnly: boolean }) {
   }
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label={cs.pages.monitor.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
+      <div role="tablist" aria-label={tr.pages.monitor.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
         {TABS.map((k) => (
           <button key={k} ref={(el) => { refs.current[k] = el; }} type="button" role="tab" id={`mon-tab-${k}`}
             aria-selected={tab === k} aria-controls={`mon-panel-${k}`} tabIndex={tab === k ? 0 : -1}

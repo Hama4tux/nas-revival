@@ -2,7 +2,7 @@ import { KeyRound, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SshService, SshSettings } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { portOk, sameSettings, sftpCommand, sshHealth, sshWarnings } from '../lib/ssh';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -11,16 +11,16 @@ import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 import { SshKeysPanel } from './SshKeysPanel';
 
-const t = cs.ssh;
+const t = tr.ssh;
 const CHROOT = '/srv';
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const healthTone: Record<string, string> = { ok: 'text-success', notRunning: 'text-danger', unmanaged: 'text-warning' };
@@ -114,8 +114,8 @@ export function SshPanel({ readOnly }: { readOnly: boolean }) {
 
   if (!svc) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
   const h = sshHealth(svc);
   const ports = svc.effective.ports.length ? svc.effective.ports.join(', ') : '–';

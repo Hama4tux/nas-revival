@@ -1,6 +1,4 @@
-import { cs } from '../i18n/cs';
-
-const WEEKDAYS = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+import { tr } from '../i18n';
 
 /** "2026-11-25" -> "středa 25. 11. 2026"; unparsable input is returned unchanged. */
 export function versionDateLabel(date: string): string {
@@ -9,7 +7,7 @@ export function versionDateLabel(date: string): string {
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return date;
-  return `${WEEKDAYS[dt.getUTCDay()]} ${d}. ${mo}. ${y}`;
+  return `${tr.fmt.weekdays[dt.getUTCDay()]} ${tr.fmt.date(d, mo, y)}`;
 }
 
 export interface Crumb { name: string; path: string }
@@ -35,9 +33,9 @@ export function downloadUrl(id: string, date: string, path: string): string {
 
 /** Why an entry cannot be opened, or null when it is a clickable dir/file. */
 export function entryDisabledReason(e: { type: string; badName?: boolean }): string | null {
-  if (e.badName) return cs.backupVersions.badName;
-  if (e.type === 'link') return cs.backupVersions.isLink;
-  if (e.type === 'other') return cs.backupVersions.isOther;
+  if (e.badName) return tr.backupVersions.badName;
+  if (e.type === 'link') return tr.backupVersions.isLink;
+  if (e.type === 'other') return tr.backupVersions.isOther;
   return null;
 }
 
@@ -64,11 +62,11 @@ const BAD_NAME = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
  */
 export function defaultRestoreName(path: string, jobName: string, date: string, isFile: boolean): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  const tag = `záloha ${m ? `${Number(m[3])}. ${Number(m[2])}. ${m[1]}` : date}`;
+  const tag = tr.fmt.backupTag(m ? tr.fmt.date(Number(m[3]), Number(m[2]), Number(m[1])) : date);
   let name = path === '' ? jobName : path.slice(path.lastIndexOf('/') + 1);
   let ext = '';
   const dot = name.indexOf('.', 1);
   if (isFile && dot > 0) { ext = name.slice(dot); name = name.slice(0, dot); }
-  const clean = name.replace(BAD_NAME, '-').trim().replace(/\.+$/, '').slice(0, 180) || 'obnova';
+  const clean = name.replace(BAD_NAME, '-').trim().replace(/\.+$/, '').slice(0, 180) || tr.fmt.restoreFallback;
   return `${clean} (${tag})${ext.replace(BAD_NAME, '-')}`;
 }

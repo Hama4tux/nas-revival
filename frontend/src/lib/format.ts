@@ -1,8 +1,9 @@
+import { locale, tr } from '../i18n';
 const NBSP = ' ';
 export const DASH = '—';
 
 const nf = (digits: number) =>
-  new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 export function formatNumber(v: number | null | undefined, digits = 0): string {
   return v == null || !Number.isFinite(v) ? DASH : nf(digits).format(v);
@@ -26,12 +27,6 @@ export function formatPercent(v: number | null | undefined, digits = 1): string 
   return v == null || !Number.isFinite(v) ? DASH : `${nf(digits).format(v)}${NBSP}%`;
 }
 
-/** Czech plural: one / few (2-4) / many. */
-function plural(n: number, one: string, few: string, many: string): string {
-  if (n === 1) return one;
-  return n >= 2 && n <= 4 ? few : many;
-}
-
 export function formatUptime(seconds: number | null | undefined): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return DASH;
   const total = Math.floor(seconds);
@@ -39,7 +34,7 @@ export function formatUptime(seconds: number | null | undefined): string {
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days}${NBSP}${plural(days, 'den', 'dny', 'dní')}`);
+  if (days > 0) parts.push(`${days}${NBSP}${tr.fmt.days(days)}`);
   if (days > 0 || hours > 0) parts.push(`${hours}${NBSP}h`);
   if (days === 0) parts.push(`${minutes}${NBSP}min`);
   return parts.join(' ');

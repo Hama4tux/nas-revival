@@ -4,7 +4,7 @@ import {
 import type { ReactNode } from 'react';
 import type { Overview, PowerState, Smart } from '../../api/types';
 import type { NetHistory, NetRate } from '../../hooks/useOverview';
-import { cs } from '../../i18n/cs';
+import { locale, tr } from '../../i18n';
 import { backupBadge, formatAge } from '../../lib/backups';
 import { deriveEvents } from '../../lib/events';
 import {
@@ -19,7 +19,7 @@ import { Widget } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Skeleton } from '../ui/skeleton';
 
-const t = cs.overview;
+const t = tr.overview;
 
 export const CardSkeleton = ({ title, icon, id, className }: { title: string; icon: ReactNode; id: string; className?: string }) => (
   <Widget id={id} title={title} icon={icon} aria-busy="true" className={className}>
@@ -332,7 +332,7 @@ export function SensorsCard({ o, history, className }: { o: Overview; history: n
 /* ---------- recent events ---------- */
 
 const evDot: Record<string, string> = { boot: 'bg-accent', ...dot };
-const evTime = new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const evTime = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function EventsCard({ o, className }: { o: Overview; className?: string }) {
   const ev = deriveEvents(o);
@@ -368,12 +368,12 @@ export function SystemCard({ o, className }: { o: Overview; className?: string }
       <div className="grid gap-x-8 sm:grid-cols-2">
         <dl>
           <Row k={t.board}>{o.host.boardModel}</Row>
-          <Row k={t.cpu}>{o.cpu.model} · {o.cpu.cores} {o.cpu.cores === 1 ? 'jádro' : 'jádra'}</Row>
+          <Row k={t.cpu}>{o.cpu.model} · {o.cpu.cores} {tr.fmt.cores(o.cpu.cores)}</Row>
           <Row k={t.os}>{o.host.os}</Row>
           <Row k={t.load}>{[o.cpu.load1, o.cpu.load5, o.cpu.load15].map((v) => formatNumber(v, 2)).join(' / ')}</Row>
         </dl>
         <dl>
-          <Row k={t.uiVersion}>{cs.product} v{__APP_VERSION__}</Row>
+          <Row k={t.uiVersion}>{tr.product} v{__APP_VERSION__}</Row>
           <Row k={t.kernel}>{o.host.kernel}</Row>
           <Row k={t.hostname}>{o.host.hostname}</Row>
           <Row k={t.ip}>{(n && ipv4(n)) ?? DASH}</Row>

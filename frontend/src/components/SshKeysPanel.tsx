@@ -2,7 +2,7 @@ import { KeyRound, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SshKey, SshKeys } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { keyPasteProblem, keyTypeLabel } from '../lib/ssh';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -10,17 +10,17 @@ import { Dialog } from './ui/dialog';
 import { Field } from './ui/field';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.ssh.keys;
+const t = tr.ssh.keys;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-3 text-sm';
 const taCls = 'min-h-24 w-full rounded-md border border-border bg-background/80 p-2 font-mono text-xs aria-[invalid=true]:border-danger';
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 /** Public keys of NAS users (W2.7b). `reload` changes when the SSH settings were saved (SFTP groups). */
@@ -46,8 +46,8 @@ export function SshKeysPanel({ readOnly, reload }: { readOnly: boolean; reload: 
 
   if (!data) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>;
   }
 
   const cur = data.users.find((u) => u.name === user);
@@ -116,7 +116,7 @@ export function SshKeysPanel({ readOnly, reload }: { readOnly: boolean; reload: 
               ))}
             </ul>
           ))}
-          {readOnly ? <p role="note" className="text-sm text-muted-foreground">{cs.ssh.readOnly}</p> : cur && (
+          {readOnly ? <p role="note" className="text-sm text-muted-foreground">{tr.ssh.readOnly}</p> : cur && (
             <form onSubmit={(e) => void add(e)} className="space-y-2" noValidate>
               <Field label={t.add} hint={t.addHint} error={showProblem ? t.paste[problem] : null}>
                 {(p) => <textarea {...p} className={taCls} value={text} spellCheck={false} autoComplete="off" disabled={busy}

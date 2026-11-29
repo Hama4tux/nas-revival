@@ -2,7 +2,7 @@ import { Activity, CheckCircle2, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { DiagResult, DiagTest } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { DASH } from '../lib/format';
 import { diagTargetError, listenScope } from '../lib/netdiag';
 import { Button } from './ui/button';
@@ -10,17 +10,17 @@ import { Widget } from './ui/card';
 import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 
-const t = cs.netDiag;
+const t = tr.netDiag;
 const QUICK: DiagTest[] = ['gateway', 'internet', 'ports', 'connections'];
 const select = 'h-10 rounded-md border border-border bg-background px-3 text-sm';
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 409, 429, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 409, 429, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const ms = (v: number | null) => (v == null ? DASH : v < 10 ? v.toFixed(2) : v.toFixed(0));

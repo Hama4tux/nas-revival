@@ -5,7 +5,7 @@ import type {
   FanProfileId, HardwareHistory, HardwarePoint, HardwareSettings, HardwareState, HardwareThresholds, LedSettings,
 } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { historySince, maxSeries, mergeHardwareHistory, pwmPercent, tempLevel, thresholdError } from '../lib/hardware';
 import { AreaChart } from './AreaChart';
 import { Badge } from './ui/badge';
@@ -15,17 +15,17 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.hw;
+const t = tr.hw;
 const levelVariant = { ok: 'success', warn: 'warning', crit: 'danger' } as const;
-const fmtC = (c: number) => `${c.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} °C`;
+const fmtC = (c: number) => `${c.toLocaleString(locale, { maximumFractionDigits: 1 })} °C`;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 409 || e.status === 500) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const Dot = ({ tone }: { tone: 'primary' | 'warning' }) => (
@@ -116,7 +116,7 @@ function ThresholdsWidget({ value, readOnly, onSaved }: { value: HardwareThresho
         {err && err.field === null && <p role="alert" className="text-sm font-medium text-danger">{err.message}</p>}
         {!readOnly && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={busy || !changed}>{busy ? cs.common.saving : cs.common.save}</Button>
+            <Button type="submit" disabled={busy || !changed}>{busy ? tr.common.saving : tr.common.save}</Button>
             {ok && <span role="status" className="text-sm text-success">{t.saved}</span>}
           </div>
         )}
@@ -236,7 +236,7 @@ function LedsWidget({ st, readOnly, onSaved }: { st: HardwareState; readOnly: bo
         {nightNow && <p role="status" className="text-sm text-muted-foreground">{t.nightNow}</p>}
         {!readOnly && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={busy || !changed}>{busy ? cs.common.saving : cs.common.save}</Button>
+            <Button type="submit" disabled={busy || !changed}>{busy ? tr.common.saving : tr.common.save}</Button>
             {msg && <span role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? 'text-success' : 'font-medium text-danger'}`}>{msg.text}</span>}
           </div>
         )}
@@ -279,7 +279,7 @@ export function HardwarePanel({ readOnly }: { readOnly: boolean }) {
   if (!st) {
     return failed
       ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-64 w-full" /></div>;
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-64 w-full" /></div>;
   }
   const saved = (s: HardwareSettings) => setSt({ ...st, settings: s });
   return (

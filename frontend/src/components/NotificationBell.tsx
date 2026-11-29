@@ -3,11 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import type { NotificationList } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { notificationStatus, notificationText } from '../lib/notifications';
 import { cn } from '../lib/utils';
 
-const t = cs.notify;
+const t = tr.notify;
 const iconBtn = 'relative flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm hover:bg-muted aria-expanded:bg-muted';
 
 export interface Notifications {

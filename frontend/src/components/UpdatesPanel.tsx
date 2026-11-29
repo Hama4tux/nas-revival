@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { UpdatesState } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { formatBytes } from '../lib/format';
 import { plural, sortPackages, upgradePercent } from '../lib/updates';
 import { Badge } from './ui/badge';
@@ -13,19 +13,19 @@ import { Dialog } from './ui/dialog';
 import { Progress } from './ui/progress';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.upd;
+const t = tr.upd;
 const dt = (iso?: string) => {
   const d = iso ? new Date(iso) : null;
-  return !d || Number.isNaN(d.getTime()) ? '–' : d.toLocaleString('cs-CZ');
+  return !d || Number.isNaN(d.getTime()) ? '–' : d.toLocaleString(locale);
 };
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    return t.errors[e.code] ?? (e.message || cs.errors.generic);
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    return t.errors[e.code] ?? (e.message || tr.errors.generic);
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function LastRun({ s }: { s: UpdatesState }) {
@@ -104,7 +104,7 @@ export function UpdatesPanel({ readOnly }: { readOnly: boolean }) {
 
   if (!s) {
     return failed ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-40 w-full" /></div>;
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-40 w-full" /></div>;
   }
   const sec = s.packages.filter((p) => p.security).length;
   const n = s.packages.length;
@@ -165,7 +165,7 @@ export function UpdatesPanel({ readOnly }: { readOnly: boolean }) {
       {confirm && s.listedAt && (
         <Dialog title={t.confirmTitle} onClose={() => setConfirm(false)} busy={busy}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setConfirm(false)} disabled={busy}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setConfirm(false)} disabled={busy}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus disabled={busy} onClick={() => void act('/updates/upgrade', { listedAt: s.listedAt })}>{t.install}</Button>
           </>}>
           <div className="space-y-2 text-sm">

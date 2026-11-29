@@ -2,7 +2,7 @@ import { Loader2, Usb } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ShareList, UsbCopy, UsbDisk, UsbList, UsbPartition } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { formatBytes } from '../lib/format';
 import { canEject, usbFsLine, usbState, usbTitle } from '../lib/usb';
 import { Badge } from './ui/badge';
@@ -12,15 +12,15 @@ import { Dialog } from './ui/dialog';
 import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 
-const t = cs.usb;
+const t = tr.usb;
 
 function message(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
+    if (e.status === 0) return tr.errors.network;
     if (e.status === 503) return t.unavailable;
     if (e.message && [400, 404, 409, 500].includes(e.status)) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function PartitionRow({ p, readOnly, busy, onAction }: {
@@ -158,7 +158,7 @@ export function UsbPanel({ readOnly }: { readOnly: boolean }) {
         <p className="text-sm text-muted-foreground">{t.hint}</p>
         {err && <p role="alert" className="text-sm text-danger">{err}</p>}
         {note && <p role="status" className="text-sm text-success">{note}</p>}
-        {!data ? (!err && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{cs.common.loading}</p>)
+        {!data ? (!err && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{tr.common.loading}</p>)
           : data.disks.length === 0 ? <p className="text-sm text-muted-foreground">{t.none}</p> : (
             data.disks.map((d) => (
               <section key={d.id} aria-label={usbTitle(d)} className="rounded-lg border border-border p-3">
@@ -183,7 +183,7 @@ export function UsbPanel({ readOnly }: { readOnly: boolean }) {
       </div>
       {eject && (
         <Dialog title={t.ejectTitle(usbTitle(eject))} onClose={() => setEject(null)} busy={busy} footer={<>
-          <Button type="button" variant="outline" onClick={() => setEject(null)} disabled={busy}>{cs.common.cancel}</Button>
+          <Button type="button" variant="outline" onClick={() => setEject(null)} disabled={busy}>{tr.common.cancel}</Button>
           <Button type="button" disabled={busy} onClick={() => void run('/storage/usb/eject', { diskId: eject.id }, t.ejected).then(() => setEject(null))}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{t.eject}
           </Button>

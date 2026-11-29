@@ -2,14 +2,14 @@ import { Copy, KeyRound, Loader2, PlugZap, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { BackupKey, BackupParams, BackupScan, BackupTestResult, ShareList } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { DEFAULT_BACKUP_ROOT, authorizedLine, hostOk, portOk, relPathOk, userOk, type TaskErrors } from '../lib/tasks';
 import { Button } from './ui/button';
 import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { ListEditor } from './ui/list-editor';
 
-const b = cs.tasks.backup;
+const b = tr.tasks.backup;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-3 text-sm';
 const textareaCls = 'w-full break-all rounded-md border border-border bg-background/80 p-2 font-mono text-xs';
 

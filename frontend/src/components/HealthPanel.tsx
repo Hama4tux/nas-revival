@@ -1,12 +1,12 @@
 import { AlertTriangle, Check, Clock, HelpCircle, Thermometer, X } from 'lucide-react';
 import type { Overview } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { formatTemp, formatUptime } from '../lib/format';
 import { deriveHealth, type HealthLevel } from '../lib/health';
 import { cn } from '../lib/utils';
 import { NasArt } from './NasArt';
 
-const t = cs.overview;
+const t = tr.overview;
 const look: Record<HealthLevel, { icon: typeof Check; tile: string; label: string; band: string }> = {
   ok: { icon: Check, tile: 'bg-success text-white dark:text-slate-900', label: t.heroOk, band: 'from-success/15' },
   warning: { icon: AlertTriangle, tile: 'bg-warning text-white dark:text-slate-900', label: t.heroWarning, band: 'from-warning/15' },
@@ -16,7 +16,7 @@ const look: Record<HealthLevel, { icon: typeof Check; tile: string; label: strin
 
 function checkedAtText(iso: string): string | null {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) || d.getFullYear() < 2000 ? null : t.healthCheckedAt(d.toLocaleTimeString('cs-CZ'));
+  return Number.isNaN(d.getTime()) || d.getFullYear() < 2000 ? null : t.healthCheckedAt(d.toLocaleTimeString(locale));
 }
 
 /** Highest temperature reported by the board sensors, in milli-°C. */

@@ -2,7 +2,7 @@ import { AlertTriangle, Power, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SystemPowerAction, SystemPowerPreview } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { confirmMatches } from '../lib/systemPower';
 import { Button } from './ui/button';
 import { Dialog } from './ui/dialog';
@@ -10,7 +10,7 @@ import { Field } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.sysPower;
+const t = tr.sysPower;
 const iconBtn = 'flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm hover:bg-muted aria-expanded:bg-muted';
 
 /** Quick actions in the top bar: restart and shut down (CORE-12). */
@@ -90,15 +90,15 @@ function PowerDialog({ action, onClose, onStarted }: {
         if (e.code !== 'power_pending') await load();
         return;
       }
-      setMsg(e instanceof ApiError && e.status === 503 ? cs.errors.helperDown
-        : e instanceof ApiError && e.status === 0 ? cs.errors.network : cs.errors.generic);
+      setMsg(e instanceof ApiError && e.status === 503 ? tr.errors.helperDown
+        : e instanceof ApiError && e.status === 0 ? tr.errors.network : tr.errors.generic);
     }
   }
 
   return (
     <Dialog title={t.title[action] ?? ''} onClose={onClose} busy={sending}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={sending}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={sending}>{tr.common.cancel}</Button>
         <Button type="submit" form="power-form" variant="destructive" disabled={!ready || sending}>
           {sending ? t.sending : t.confirm[action]}
         </Button>
@@ -107,7 +107,7 @@ function PowerDialog({ action, onClose, onStarted }: {
       {failed && (
         <div role="alert" className="space-y-2">
           <p className="text-danger">{t.loadError}</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => void load()}>{cs.common.retry}</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => void load()}>{tr.common.retry}</Button>
         </div>
       )}
       {pv && (

@@ -2,7 +2,7 @@ import { ChevronRight, File, Folder, Loader2, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { BackupBrowse, BackupVersion, BackupVersionList, RestoreStatus, Task } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { breadcrumbs, browseUrl, downloadUrl, entryDisabledReason, joinPath, restoreRunning, versionDateLabel } from '../lib/backupVersions';
 import { RestoreForm, RestoreProgress, type RestoreTarget } from './BackupRestore';
 import { formatBytes } from '../lib/format';
@@ -10,15 +10,15 @@ import { formatWhen } from '../lib/tasks';
 import { Button } from './ui/button';
 import { Dialog } from './ui/dialog';
 
-const t = cs.backupVersions;
+const t = tr.backupVersions;
 
 function Loading() {
-  return <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{cs.common.loading}</p>;
+  return <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{tr.common.loading}</p>;
 }
 
 function ErrorRetry({ onRetry }: { onRetry: () => void }) {
   return (
-    <p role="alert" className="text-danger">{t.error} <Button type="button" variant="outline" size="sm" onClick={onRetry}>{cs.common.retry}</Button></p>
+    <p role="alert" className="text-danger">{t.error} <Button type="button" variant="outline" size="sm" onClick={onRetry}>{tr.common.retry}</Button></p>
   );
 }
 
@@ -185,7 +185,7 @@ export function BackupVersions({ task, onClose }: { task: Task; onClose: () => v
   const shown = status && (status.job === task.id || restoreRunning(status)) ? status : null;
   return (
     <Dialog title={t.title(task.name)} onClose={onClose}
-      footer={<Button type="button" variant="outline" onClick={onClose}>{cs.common.close}</Button>}>
+      footer={<Button type="button" variant="outline" onClick={onClose}>{tr.common.close}</Button>}>
       <div className="space-y-3">
         {shown && <RestoreProgress status={shown} onStop={stop} />}
         {version && target && (

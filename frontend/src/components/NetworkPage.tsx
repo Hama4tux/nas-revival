@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { NetConfig, NetworkSettings } from '../api/types';
 import type { useNetworkSettings } from '../hooks/useNetworkSettings';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { parsePrefix, prefixToMask, sameNetConfig, validateDns, validateStatic, type FieldErrors } from '../lib/netvalidate';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -15,7 +15,7 @@ import { NetworkDiagPanel } from './NetworkDiagPanel';
 import { NetworkInfoPanel } from './NetworkInfoPanel';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.net;
+const t = tr.net;
 const radio = 'flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10';
 
 interface Form { mode: 'dhcp' | 'static'; address: string; prefix: string; gateway: string; dns: string[]; useDhcpDns: boolean }
@@ -66,7 +66,7 @@ export function NetworkPage({ net, readOnly }: { net: ReturnType<typeof useNetwo
         {error.status === 503 ? t.helper : t.loadError}
       </div>
     ) : (
-      <div className="grid gap-4 lg:grid-cols-5" aria-busy="true" aria-label={cs.common.loading}>
+      <div className="grid gap-4 lg:grid-cols-5" aria-busy="true" aria-label={tr.common.loading}>
         <Skeleton className="h-48 rounded-xl lg:col-span-2" /><Skeleton className="h-80 rounded-xl lg:col-span-3" />
       </div>
     );
@@ -103,10 +103,10 @@ export function NetworkPage({ net, readOnly }: { net: ReturnType<typeof useNetwo
       if (e instanceof ApiError && e.status === 400) {
         const f = e.field;
         if (f) setServer({ field: f === 'dnsServers' ? 'dns' : f, message: e.message }); else setGeneral(e.message);
-      } else if (e instanceof ApiError && e.status === 409) { setGeneral(cs.errors.conflictPending); void net.reload(); }
-      else if (e instanceof ApiError && e.status === 503) setGeneral(cs.errors.helperDown);
-      else if (e instanceof ApiError && e.status === 0) setGeneral(cs.errors.network);
-      else setGeneral(cs.errors.generic);
+      } else if (e instanceof ApiError && e.status === 409) { setGeneral(tr.errors.conflictPending); void net.reload(); }
+      else if (e instanceof ApiError && e.status === 503) setGeneral(tr.errors.helperDown);
+      else if (e instanceof ApiError && e.status === 0) setGeneral(tr.errors.network);
+      else setGeneral(tr.errors.generic);
     } finally { setBusy(false); }
   }
 
@@ -163,7 +163,7 @@ export function NetworkPage({ net, readOnly }: { net: ReturnType<typeof useNetwo
             {!locked && unchanged && <span className="text-xs text-muted-foreground">{t.unchanged}</span>}
             {!unchanged && !locked && (
               <Button type="button" variant="ghost" onClick={() => { setForm(fromConfig(data.config)); setServer(null); setSubmitted(false); setGeneral(null); }}>
-                {cs.common.reset}
+                {tr.common.reset}
               </Button>
             )}
           </div>
@@ -175,7 +175,7 @@ export function NetworkPage({ net, readOnly }: { net: ReturnType<typeof useNetwo
       {confirm && (
         <Dialog title={t.confirmTitle} onClose={() => setConfirm(false)} busy={busy}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setConfirm(false)} disabled={busy}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setConfirm(false)} disabled={busy}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void apply()} disabled={busy}>{busy ? t.applying : t.apply}</Button>
           </>}>
           <p className="font-medium">{t.confirmWarn}</p>

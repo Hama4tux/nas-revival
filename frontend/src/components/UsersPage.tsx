@@ -2,7 +2,7 @@ import { KeyRound, Pencil, Plus, RefreshCw, Trash2, TriangleAlert, UserCheck, Us
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../api/client';
 import type { GroupInfo, Role, UserInfo, UserList } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { fullNameProblem, nameProblem, passwordIssues, passwordProblem, toggle } from '../lib/users';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -12,15 +12,15 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.users;
+const t = tr.users;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if (e.status === 400 || e.status === 404 || e.status === 409 || e.status === 500) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if (e.status === 400 || e.status === 404 || e.status === 409 || e.status === 500) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 /** Runs one request with busy/error state; the dialog closes only on success. */
@@ -42,7 +42,7 @@ function Footer({ busy, onClose, label, busyLabel, disabled, destructive }: {
 }) {
   return (
     <>
-      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
       <Button type="submit" form="users-form" variant={destructive ? 'destructive' : 'default'} disabled={busy || disabled}>
         {busy ? busyLabel : label}
       </Button>
@@ -104,8 +104,8 @@ function RolePicker({ value, onChange, lockAdmin, error }: {
         <label key={r} className="flex min-h-10 items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted">
           <input type="radio" name="role" className="mt-1 h-4 w-4" checked={value === r}
             disabled={lockAdmin && r !== 'admin'} onChange={() => onChange(r)} />
-          <span><span className="font-medium">{cs.roles[r]}</span>
-            <span className="block text-sm text-muted-foreground">{cs.roleHints[r]}</span></span>
+          <span><span className="font-medium">{tr.roles[r]}</span>
+            <span className="block text-sm text-muted-foreground">{tr.roleHints[r]}</span></span>
         </label>
       ))}
       {lockAdmin && <p className="text-sm text-muted-foreground">{t.form.selfRole}</p>}
@@ -146,8 +146,8 @@ function UserDialog({ user, groups, self, onClose, onDone }: {
   const fieldErr = (f: string) => (a.field === f ? a.err : null);
   return (
     <Dialog title={user ? t.form.editTitle(user.name) : t.form.createTitle} onClose={onClose} busy={a.busy}
-      footer={<Footer busy={a.busy} onClose={onClose} label={user ? cs.common.save : t.form.create}
-        busyLabel={user ? cs.common.saving : t.form.creating} />}>
+      footer={<Footer busy={a.busy} onClose={onClose} label={user ? tr.common.save : t.form.create}
+        busyLabel={user ? tr.common.saving : t.form.creating} />}>
       <form id="users-form" onSubmit={submit} className="space-y-3" noValidate>
         {!user && (
           <Field label={t.form.name} hint={t.form.nameHint}
@@ -239,7 +239,7 @@ function MembersDialog({ group, users, onClose, onDone }: {
   const a = useAction();
   return (
     <Dialog title={t.group.membersTitle(group.name)} onClose={onClose} busy={a.busy}
-      footer={<Footer busy={a.busy} onClose={onClose} label={cs.common.save} busyLabel={cs.common.saving} />}>
+      footer={<Footer busy={a.busy} onClose={onClose} label={tr.common.save} busyLabel={tr.common.saving} />}>
       <form id="users-form" className="space-y-3" onSubmit={(e) => {
         e.preventDefault();
         void a.run(() => api<UserList>(`/groups/${group.name}/members`, { method: 'PUT', body: { members: sel } }),
@@ -272,7 +272,7 @@ function UserRow({ u, setOpen, onEnable, readOnly }: { u: UserInfo; setOpen: (o:
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-medium break-all">{u.name}</span>
         {u.fullName && <span className="text-muted-foreground break-all">{u.fullName}</span>}
-        {u.role !== 'user' && <Badge>{cs.roles[u.role]}</Badge>}
+        {u.role !== 'user' && <Badge>{tr.roles[u.role]}</Badge>}
         {u.disabled && <Badge variant="warning">{t.disabled}</Badge>}
         <span className="ml-auto text-xs text-muted-foreground tabular-nums">{t.uid(u.uid)}</span>
       </div>
@@ -331,8 +331,8 @@ export function UsersPage({ readOnly, self }: { readOnly: boolean; self: string 
 
   if (!data) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
 
   return (

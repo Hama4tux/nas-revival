@@ -1,6 +1,6 @@
 import { Activity, AlertTriangle, FileText, HardDrive, Info, Network, Thermometer } from 'lucide-react';
 import { useEffect } from 'react';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { useOverview } from '../hooks/useOverview';
 import { HealthPanel } from './HealthPanel';
 import type { HostSummary } from './Shell';
@@ -10,7 +10,7 @@ import {
   BackupsCard, CardSkeleton, EventsCard, NetworkCard, ResourceTiles, SensorsCard, ServicesCard, StorageCard, SystemCard,
 } from './cards/Cards';
 
-const t = cs.overview;
+const t = tr.overview;
 const i = 'h-5 w-5';
 const row = 'grid gap-4 lg:grid-cols-5';
 
@@ -36,7 +36,7 @@ export function Overview({ onHost }: { onHost: (h: HostSummary) => void }) {
       {error && (
         <div role="alert" className="glass flex flex-wrap items-center gap-3 rounded-lg border-danger/40 p-3 text-sm text-danger">
           <AlertTriangle className="h-4 w-4" aria-hidden />{t.error}
-          <Button size="sm" variant="outline" onClick={() => void reload()}>{cs.common.retry}</Button>
+          <Button size="sm" variant="outline" onClick={() => void reload()}>{tr.common.retry}</Button>
         </div>
       )}
 
@@ -63,7 +63,7 @@ export function Overview({ onHost }: { onHost: (h: HostSummary) => void }) {
           )}
         </>
       ) : !error ? (
-        <div className="space-y-4" aria-busy="true" aria-label={cs.common.loading}>
+        <div className="space-y-4" aria-busy="true" aria-label={tr.common.loading}>
           <Skeleton className="h-24 w-full rounded-xl" />
           <div className="grid gap-4 sm:grid-cols-3">
             <Skeleton className="h-24 rounded-xl" /><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-24 rounded-xl" />

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29
+- Angličtina ve webovém rozhraní (W5.5, 1. část): všechny texty rozhraní jsou přeložené do angličtiny. V horní liště (a na přihlašovací stránce) je přepínač jazyka CZ/EN; volba se pamatuje v prohlížeči, bez ní rozhoduje jazyk prohlížeče (čeština a slovenština → česky, jinak anglicky). Čísla a data se v angličtině píšou ve tvaru 29/11/2026 a 24hodinovým časem. Přepnutí jazyka znovu načte stránku. Zatím česky zůstávají hlášky a názvy, které posílá samotná služba NASu (např. chybové zprávy při ukládání, názvy služeb, texty upozornění) – ty přijdou v další části. Ověřeno testy (anglický slovník má stejné klíče jako český) a buildem.
+
 ## 2026-11-27
 - Plánované úlohy: řádky mají zarovnané sloupce Úloha / Rozvrh / Poslední běh se záhlavím. Rozvrh ukazuje pod sebou „Denně v 05:00“ a „další za 7 h“, poslední běh barevnou tečku se slovem (Hotovo, Selhalo, Běží…) a pod ním čas („dnes 05:00“) místo orámovaného štítku. Popis úlohy je pod názvem, takže se název nezkracuje, a když jen opakuje název (Vysypání košů), nezobrazí se. Na telefonu je rozvrh pod názvem. Nasazeno na NAS, ověřeno testy a buildem; v prohlížeči zatím nezkontrolováno.
 - Opraveno: u plánovaných úloh se nikdy neukazovalo další spuštění (vždy „–“). systemd 257 na NASu vrací čas dalšího spuštění časovače textem i s volbou `--timestamp=unix`; webová služba ho teď čte ze `systemctl list-timers --output=json`. Nasazeno na NAS, ověřeno testy a příkazem na NASu pod účtem webové služby.

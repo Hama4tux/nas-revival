@@ -191,5 +191,5 @@ M = noticeable while used (subprocess, parsing, short spikes) · H = sustained c
 | API-10 | Integration API | API tokens with scopes, expiry, revocation, rate limit, audit | P2 | Not started | — | — | L | token leak | default token read-only | SEC-02 |
 | API-11 | Integration API | Read-only status endpoint for HA/monitoring that never wakes disks | P2 | Not started | — | — | L | — | served from collector snapshot | MON-01 |
 | PKG-01 | Package Center | Package manifests (arch, RAM, ports, services), install/remove | P3 | Not started | — | apt | M | supply chain | packages too heavy for 256 MiB not offered | UPD-01 |
-| I18N-01 | UI | English translation | P1 | Not started | — | — | L | — | language switch; no hard-coded Czech in components | UI-01 |
+| I18N-01 | UI | English translation | P1 | In progress (UI texts done 2026-11-29; API messages still Czech) | — | — | L | — | language switch; no hard-coded Czech in components | UI-01 |
 | DEV-01 | Platform | Second device profile | P3 | Not started | other device | — | — | — | API reuse without board-specific code in modules | HAL-10 |

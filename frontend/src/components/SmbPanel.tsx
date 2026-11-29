@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SmbService, SmbSettings, SmbStatus, UserList } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { descriptionOk, disconnects, sameSettings, shareAddress, smbHealth, workgroupOk } from '../lib/smb';
 import { Button } from './ui/button';
 import { Widget } from './ui/card';
@@ -11,22 +11,22 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.smb;
+const t = tr.smb;
 const STATUS_POLL_MS = 10_000;
 const PROTOCOLS = ['SMB2_10', 'SMB3_00', 'SMB3_11'] as const;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const dateTime = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString('cs-CZ');
+  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString(locale);
 };
 
 const healthTone: Record<string, string> = {
@@ -189,8 +189,8 @@ export function SmbPanel({ readOnly }: { readOnly: boolean }) {
 
   if (!svc) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
   const h = smbHealth(svc);
   const host = window.location.hostname;

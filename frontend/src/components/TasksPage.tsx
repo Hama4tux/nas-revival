@@ -4,7 +4,7 @@ import { api, ApiError } from '../api/client';
 import type { StorageDisk, StorageReport, Task, TaskDef, TaskHistory, TaskList, TaskRun, TaskWeekday } from '../api/types';
 import { formatBytes } from '../lib/format';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import {
   MAX_TASKS, WEEKDAYS, newBackup, formatDuration, formatWhen, isPowerTask, isTaskProblem, listError, newTask, nextRunLabel, nextRunShort, shortWhen, normalizeTask, pollInterval,
   resultVariant, scheduleLabel, sortDays, taskSummary, taskTone, validateTask, weekdayShort,
@@ -20,16 +20,16 @@ import { Input } from './ui/input';
 import { RowMenu, type RowMenuItem } from './ui/row-menu';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.tasks;
+const t = tr.tasks;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-3 text-sm';
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function RunExtra({ run }: { run: TaskRun }) {
@@ -179,7 +179,7 @@ function HistoryDialog({ task, onClose }: { task: Task; onClose: () => void }) {
   }, [task.id]);
   return (
     <Dialog title={t.historyTitle(task.name)} onClose={onClose}
-      footer={<Button type="button" variant="outline" onClick={onClose}>{cs.common.close}</Button>}>
+      footer={<Button type="button" variant="outline" onClick={onClose}>{tr.common.close}</Button>}>
       {failed ? <p role="alert" className="text-danger">{t.historyError}</p>
         : !runs ? <Skeleton className="h-24 w-full" />
           : runs.length === 0 ? <p className="text-muted-foreground">{t.historyEmpty}</p> : (
@@ -359,8 +359,8 @@ export function TasksPage({ readOnly }: { readOnly: boolean }) {
 
   if (!tasks) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
   return (
     <div className="space-y-4">
@@ -396,7 +396,7 @@ export function TasksPage({ readOnly }: { readOnly: boolean }) {
       {removing && (
         <Dialog title={t.removeTitle(removing.name)} onClose={() => setRemoving(null)} busy={busy}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setRemoving(null)} disabled={busy}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setRemoving(null)} disabled={busy}>{tr.common.cancel}</Button>
             <Button type="button" variant="destructive" onClick={() => void confirmRemove()} disabled={busy}>{t.removeConfirm}</Button>
           </>}>
           <p>{t.removeBody}</p>

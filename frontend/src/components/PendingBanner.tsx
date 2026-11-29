@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { ApiError } from '../api/client';
 import type { NetworkSettings } from '../api/types';
 import { formatCountdown, useCountdown } from '../hooks/useCountdown';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { Button } from './ui/button';
 
-const t = cs.pending;
+const t = tr.pending;
 
 /** Global banner shown on every page while a network change waits for confirmation. */
 export function PendingBanner({ pending, onConfirm }: { pending: NonNullable<NetworkSettings['pending']>; onConfirm: () => Promise<void> }) {
@@ -21,7 +21,7 @@ export function PendingBanner({ pending, onConfirm }: { pending: NonNullable<Net
   async function confirm() {
     setBusy(true); setErr(null);
     try { await onConfirm(); }
-    catch (e) { setErr(e instanceof ApiError && e.status === 409 ? t.nothing : e instanceof ApiError && e.status === 0 ? cs.errors.network : cs.errors.generic); }
+    catch (e) { setErr(e instanceof ApiError && e.status === 409 ? t.nothing : e instanceof ApiError && e.status === 0 ? tr.errors.network : tr.errors.generic); }
     finally { setBusy(false); }
   }
 

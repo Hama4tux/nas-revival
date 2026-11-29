@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { FirewallRule, FirewallSettings, FirewallState } from '../api/types';
 import { formatCountdown, useCountdown } from '../hooks/useCountdown';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import {
   FW_MAX_ENTRIES, FW_MAX_RULES, FW_NOTE_MAX, FW_SERVICES, allowsClient, cleanList, cleanRule, invalidEntries, isAnywhere, lockoutDetail, parseCidr, ruleErrors, sameFirewall, type FwService,
 } from '../lib/firewall';
@@ -12,16 +12,16 @@ import { Widget } from './ui/card';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.fw;
+const t = tr.fw;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 409) return t.pendingOther;
-    if ([400, 404, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if ([400, 404, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const clone = (s: FirewallSettings): FirewallSettings =>
@@ -79,7 +79,7 @@ function AddressList({ label, list, lan, client, enabled, error, hid, onChange }
             aria-label={t.item(label, i + 1)} aria-invalid={error && (v.trim() === '' || parseCidr(v) == null)}
             className="aria-[invalid=true]:border-danger"
             onChange={(e) => onChange(list.map((x, j) => (j === i ? e.target.value : x)))} />
-          <Button type="button" variant="outline" size="icon" aria-label={`${cs.common.remove}: ${t.item(label, i + 1)}`}
+          <Button type="button" variant="outline" size="icon" aria-label={`${tr.common.remove}: ${t.item(label, i + 1)}`}
             onClick={() => onChange(list.filter((_, j) => j !== i))}>
             <Trash2 className="h-4 w-4" aria-hidden />
           </Button>
@@ -211,8 +211,8 @@ export function FirewallPanel({ readOnly }: { readOnly: boolean }) {
 
   if (!state || !form) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
 
   const refresh = (

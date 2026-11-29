@@ -2,7 +2,7 @@ import { AlertTriangle, Moon, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { DiskPower, DiskStandbyResult, PowerSettings } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { apmKind, changed, effective, formOf, needsConfirm, parseApm, standbyLabel, type PowerForm } from '../lib/power';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -12,17 +12,17 @@ import { Input } from './ui/input';
 import { PowerHistory } from './PowerHistory';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.power;
+const t = tr.power;
 const radio = 'flex cursor-pointer flex-col gap-0.5 rounded-md border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10';
 const stateVariant = { active: 'success', standby: 'neutral', sleeping: 'neutral', unknown: 'warning' } as const;
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 404 || e.status === 409 || e.status === 500) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 export function PowerPanel({ diskId }: { diskId: string }) {
@@ -71,7 +71,7 @@ export function PowerPanel({ diskId }: { diskId: string }) {
   if (!data || !form) {
     return failed
       ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-40 w-full" /></div>;
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-40 w-full" /></div>;
   }
 
   const s = effective(data, form);
@@ -94,7 +94,7 @@ export function PowerPanel({ diskId }: { diskId: string }) {
         <Badge variant={stateVariant[data.state]}>{t.state[data.state]}</Badge>
         <span>{t.apm}: <b>{apmText}</b></span>
         <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-          {t.checkedAt(new Date(data.checkedAt).toLocaleTimeString('cs-CZ'))}
+          {t.checkedAt(new Date(data.checkedAt).toLocaleTimeString(locale))}
           <Button type="button" size="sm" variant="outline" onClick={() => void load(false)} disabled={busy} aria-label={t.refresh}>
             <RefreshCw className="h-4 w-4" aria-hidden />
           </Button>
@@ -161,7 +161,7 @@ export function PowerPanel({ diskId }: { diskId: string }) {
       {dialog === 'confirm' && s && (
         <Dialog title={t.confirmTitle} onClose={() => setDialog(null)} busy={sending}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setDialog(null)} disabled={sending}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setDialog(null)} disabled={sending}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void save(s, true)} disabled={sending}>
               {sending ? t.saving : t.confirm}
             </Button>
@@ -175,7 +175,7 @@ export function PowerPanel({ diskId }: { diskId: string }) {
       {dialog === 'standby' && (
         <Dialog title={t.standbyTitle} onClose={() => setDialog(null)} busy={sending}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setDialog(null)} disabled={sending}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setDialog(null)} disabled={sending}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void standby()} disabled={sending}>
               {sending ? t.sending : t.standbyNow}
             </Button>

@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api/client';
 import type { FileShareList, RestoreStatus } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { defaultRestoreName, restorePercent, restoreRunning, restoreUrl, versionDateLabel } from '../lib/backupVersions';
 import { formatBytes } from '../lib/format';
 import { Button } from './ui/button';
@@ -10,7 +10,7 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Progress } from './ui/progress';
 
-const t = cs.backupRestore;
+const t = tr.backupRestore;
 const selectCls = 'h-10 w-full rounded-md border border-border bg-background/80 px-3 text-sm';
 
 export interface RestoreTarget { path: string; isFile: boolean }
@@ -61,8 +61,8 @@ export function RestoreForm({ id, jobName, date, target, onStarted, onCancel }: 
         <h3 className="break-all font-semibold">{t.title(label)}</h3>
         <p className="text-sm text-muted-foreground">{t.from(versionDateLabel(date))}</p>
       </div>
-      {loadFailed ? <p role="alert" className="text-danger">{cs.backupVersions.error}</p>
-        : !shares ? <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{cs.common.loading}</p>
+      {loadFailed ? <p role="alert" className="text-danger">{tr.backupVersions.error}</p>
+        : !shares ? <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{tr.common.loading}</p>
           : shares.noAccount ? <p role="note" className="text-sm">{t.noAccount}</p>
             : writable.length === 0 ? <p role="note" className="text-sm">{t.noShares}</p> : (
               <>

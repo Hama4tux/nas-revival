@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SystemCapabilities, SystemInfo, TimeSettings, TlsInfo } from '../api/types';
 import { formatBytes, formatUptime } from '../lib/format';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { ConfigHistoryWidget } from './ConfigHistory';
 import { HardwarePanel } from './HardwarePanel';
 import { UpdatesPanel } from './UpdatesPanel';
@@ -17,20 +17,20 @@ import { Field } from './ui/field';
 import { ListEditor } from './ui/list-editor';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.sys;
+const t = tr.sys;
 const dash = '–';
 const dt = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? dash : d.toLocaleString('cs-CZ');
+  return Number.isNaN(d.getTime()) ? dash : d.toLocaleString(locale);
 };
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 409) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const LoadError = () => <p role="alert" className="text-sm text-danger">{t.loadError}</p>;
@@ -63,19 +63,19 @@ function InfoWidget() {
   return (
     <Widget id="sys-info" title={t.info} icon={<Cpu />} className="lg:col-span-5">
       {!info || !caps ? (
-        failed ? <LoadError /> : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>
+        failed ? <LoadError /> : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <dl className="divide-y divide-border">
-            <Row label={cs.overview.board} value={info.boardModel ?? dash} />
-            <Row label={cs.overview.hostname} value={info.hostname} />
+            <Row label={tr.overview.board} value={info.boardModel ?? dash} />
+            <Row label={tr.overview.hostname} value={info.hostname} />
             <Row label={t.version} value={info.version} />
             <Row label={t.debian} value={info.debianVersion ?? info.os} />
-            <Row label={cs.overview.kernel} value={info.kernel} />
+            <Row label={tr.overview.kernel} value={info.kernel} />
             <Row label={t.cpu} value={`${info.cpuModel} · ${t.cores(info.cores)} · ${info.architecture}`} />
             <Row label={t.memory} value={formatBytes(info.memTotalBytes)} />
             <Row label={t.bootTime} value={info.bootTime ? dt(info.bootTime) : dash} />
-            <Row label={cs.overview.uptime} value={formatUptime(info.uptimeSeconds)} />
+            <Row label={tr.overview.uptime} value={formatUptime(info.uptimeSeconds)} />
             <Row label={t.lastUpdate} value={info.lastPackageChange ? dt(info.lastPackageChange) : dash} />
           </dl>
           <div>
@@ -124,7 +124,7 @@ function TimeWidget() {
   if (!data) {
     return (
       <Widget id="sys-time" title={t.time} icon={<Clock />} className="lg:col-span-3">
-        {failed ? <LoadError /> : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>}
+        {failed ? <LoadError /> : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>}
       </Widget>
     );
   }
@@ -160,7 +160,7 @@ function TimeWidget() {
           error={msg} values={list} max={4} itemLabel={t.ntpItem} addLabel={t.addNtp} placeholder="tik.cesnet.cz"
           onChange={(v) => { setList(v); setServerErr(null); setOk(false); }} />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={busy || !changed}>{busy ? cs.common.saving : cs.common.save}</Button>
+          <Button type="submit" disabled={busy || !changed}>{busy ? tr.common.saving : tr.common.save}</Button>
           <Button type="button" variant="outline" disabled={busy || list.length === 0}
             onClick={() => { setList([]); setServerErr(null); setOk(false); }}>{t.useDefaults}</Button>
           {ok && <span role="status" className="text-sm text-success">{t.savedTime}</span>}
@@ -218,8 +218,8 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (i: Tl
   return (
     <Dialog title={t.uploadTitle} onClose={close} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={close} disabled={busy}>{cs.common.cancel}</Button>
-        <Button type="button" onClick={() => void submit()} disabled={busy}>{busy ? cs.common.saving : t.upload}</Button>
+        <Button type="button" variant="outline" onClick={close} disabled={busy}>{tr.common.cancel}</Button>
+        <Button type="button" onClick={() => void submit()} disabled={busy}>{busy ? tr.common.saving : t.upload}</Button>
       </>}>
       <p className="text-muted-foreground">{t.uploadHint}</p>
       {fileErr && <p role="alert" className="font-medium text-danger">{fileErr}</p>}
@@ -269,7 +269,7 @@ function CertWidget() {
   if (!info) {
     return (
       <Widget id="sys-cert" title={t.cert} icon={<ShieldCheck />} className="lg:col-span-2">
-        {failed ? <LoadError /> : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-32 w-full" /></div>}
+        {failed ? <LoadError /> : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-32 w-full" /></div>}
       </Widget>
     );
   }
@@ -310,7 +310,7 @@ function CertWidget() {
       {gen && (
         <Dialog title={t.generateTitle} onClose={() => setGen(false)} busy={busy}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setGen(false)} disabled={busy}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setGen(false)} disabled={busy}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void generate()} disabled={busy}>{busy ? t.generating : t.confirmGenerate}</Button>
           </>}>
           <p>{t.generateBody}</p>
@@ -344,13 +344,13 @@ export function SystemPage({ readOnly }: { readOnly: boolean }) {
   }
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label={cs.pages.system.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
+      <div role="tablist" aria-label={tr.pages.system.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
         {TABS.map((k) => (
           <button key={k} ref={(el) => { refs.current[k] = el; }} type="button" role="tab" id={`sys-tab-${k}`}
             aria-selected={tab === k} aria-controls={`sys-panel-${k}`} tabIndex={tab === k ? 0 : -1}
             className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === k ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
             onClick={() => setTab(k)}>
-            {cs.hw.tabs[k]}
+            {tr.hw.tabs[k]}
           </button>
         ))}
       </div>

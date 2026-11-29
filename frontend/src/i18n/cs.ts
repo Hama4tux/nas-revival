@@ -6,6 +6,8 @@ export const cs = {
     add: 'Přidat', remove: 'Odebrat', reset: 'Vrátit změny',
   },
   theme: { toLight: 'Přepnout na světlý režim', toDark: 'Přepnout na tmavý režim' },
+  /** Written in the target language, so a user who does not read the current one finds it. */
+  language: { other: 'en', short: 'EN', switchTo: 'Switch to English' },
   login: {
     title: 'Přihlášení', subtitle: 'Správa vašeho NASu',
     username: 'Uživatelské jméno', password: 'Heslo', submit: 'Přihlásit se', submitting: 'Přihlašuji…',
@@ -943,7 +945,7 @@ export const cs = {
     running: (done: number) => `Běží samotest – hotovo ${done} %`,
     progressLabel: 'Průběh samotestu', lastResult: 'Poslední výsledek',
     short: 'Krátký test', long: 'Dlouhý test', minutes: (n: number | null) => (n == null ? '' : `~${n} min`),
-    confirmTitle: (long: boolean) => (long ? 'Spustit dlouhý test SMART?' : 'Spustit krátký test SMART?'),
+    confirmTitle: (long: boolean): string => (long ? 'Spustit dlouhý test SMART?' : 'Spustit krátký test SMART?'),
     confirmBody: (long: boolean, min: number | null) =>
       `Test proběhne přímo v disku${min != null ? ` a potrvá přibližně ${min} min` : ''}. NAS zůstává použitelný, disk je ale pomalejší` +
       `${long ? ' a během testu neusne' : ''}. Spící disk se probudí. Restart NASu nebo uspání disku test přeruší.`,
@@ -1116,7 +1118,7 @@ export const cs = {
     checkFailed: 'Poslední kontrola selhala (použit starší seznam):', auto: 'NAS kontroluje aktualizace sám každou noc, nic neinstaluje.',
     upToDate: 'Systém je aktuální.',
     summary: (n: number, sec: number, w: string) => `Čeká ${n} ${w}${sec > 0 ? `, z toho ${sec} bezpečnostních` : ''}.`,
-    pkgWords: ['aktualizace', 'aktualizace', 'aktualizací'] as const,
+    pkgWords: ['aktualizace', 'aktualizace', 'aktualizací'] as [string, string, string],
     download: (size: string) => `Ke stažení ${size}`, free: (size: string) => `volno na systémovém disku ${size}`,
     install: 'Nainstalovat vše', installing: 'Instaluji…', security: 'bezpečnostní', newPkg: 'nový',
     pkg: 'Balíček', version: 'Verze', size: 'Velikost', origin: 'Zdroj',
@@ -1176,6 +1178,17 @@ export const cs = {
       save: 'Uložit', saving: 'Ukládám…', saved: 'Uchování je uloženo.', readOnly: 'Máte jen právo čtení, uchování nelze měnit.',
       loadError: 'Nastavení uchování nelze načíst.', saveError: 'Uchování se nepodařilo uložit.',
     },
+  },
+  /** Shared formatting used by lib helpers. */
+  fmt: {
+    days: (n: number): string => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní'),
+    cores: (n: number): string => (n === 1 ? 'jádro' : n >= 2 && n <= 4 ? 'jádra' : 'jader'),
+    justNow: 'právě teď', agoMin: (n: number) => `před ${n} min`,
+    agoHours: (n: number) => (n === 1 ? 'před 1 hodinou' : `před ${n} hodinami`),
+    agoDays: (n: number) => (n === 1 ? 'před 1 dnem' : `před ${n} dny`),
+    date: (d: number, m: number, y: number) => `${d}. ${m}. ${y}`, dayMonth: (d: number, m: number) => `${d}. ${m}.`,
+    weekdays: ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'],
+    backupTag: (date: string) => `záloha ${date}`, restoreFallback: 'obnova',
   },
   errors: {
     generic: 'Operace se nezdařila.', helperDown: 'Služba pro změnu nastavení není dostupná.',

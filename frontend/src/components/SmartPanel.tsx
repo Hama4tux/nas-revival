@@ -2,7 +2,7 @@ import { Activity, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SmartAttribute, SmartDetail, SmartTestStarted, SmartTestType } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { decodedDiffers, hoursAgo, orderAttributes, pollMs, testDonePercent } from '../lib/smart';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -10,18 +10,18 @@ import { Dialog } from './ui/dialog';
 import { Progress } from './ui/progress';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.smart;
+const t = tr.smart;
 const dash = '–';
 const levelVariant = { crit: 'danger', warn: 'warning', info: 'neutral', ok: 'neutral' } as const;
 const rowTint = { crit: 'bg-danger/10', warn: 'bg-warning/10', info: '', ok: '' } as const;
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
     if (e.status === 400 || e.status === 404 || e.status === 409) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function AttrRow({ a }: { a: SmartAttribute }) {
@@ -38,7 +38,7 @@ function AttrRow({ a }: { a: SmartAttribute }) {
           {flag && <Badge variant="danger">{flag}</Badge>}
         </span>
       </td>
-      <td className="py-1.5 pr-2 text-right font-medium tabular-nums">{a.count.toLocaleString('cs-CZ')}</td>
+      <td className="py-1.5 pr-2 text-right font-medium tabular-nums">{a.count.toLocaleString(locale)}</td>
       <td className="hidden py-1.5 pr-2 text-right tabular-nums text-muted-foreground md:table-cell">{norm}</td>
       <td className="hidden py-1.5 text-right font-mono text-xs text-muted-foreground sm:table-cell">
         {decodedDiffers(a) ? a.raw : ''}
@@ -89,7 +89,7 @@ export function SmartPanel({ diskId }: { diskId: string }) {
   if (!data) {
     return failed
       ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-40 w-full" /></div>;
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-40 w-full" /></div>;
   }
 
   const done = testDonePercent(data);
@@ -103,10 +103,10 @@ export function SmartPanel({ diskId }: { diskId: string }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <Badge variant={healthVariant}>{t.health[data.health]}</Badge>
         {data.temperatureCelsius != null && <span>{t.temp}: <b className="tabular-nums">{data.temperatureCelsius} °C</b></span>}
-        {data.powerOnHours != null && <span>{t.hours}: <b className="tabular-nums">{data.powerOnHours.toLocaleString('cs-CZ')} h</b></span>}
-        {data.powerCycles != null && <span>{t.cycles}: <b className="tabular-nums">{data.powerCycles.toLocaleString('cs-CZ')}</b></span>}
+        {data.powerOnHours != null && <span>{t.hours}: <b className="tabular-nums">{data.powerOnHours.toLocaleString(locale)} h</b></span>}
+        {data.powerCycles != null && <span>{t.cycles}: <b className="tabular-nums">{data.powerCycles.toLocaleString(locale)}</b></span>}
         <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-          {t.checkedAt(new Date(data.checkedAt).toLocaleTimeString('cs-CZ'))}
+          {t.checkedAt(new Date(data.checkedAt).toLocaleTimeString(locale))}
           <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={busy} aria-label={t.refresh}>
             <RefreshCw className="h-4 w-4" aria-hidden />
           </Button>
@@ -188,7 +188,7 @@ export function SmartPanel({ diskId }: { diskId: string }) {
       {confirm && (
         <Dialog title={t.confirmTitle(confirm === 'long')} onClose={() => setConfirm(null)} busy={starting}
           footer={<>
-            <Button type="button" variant="outline" onClick={() => setConfirm(null)} disabled={starting}>{cs.common.cancel}</Button>
+            <Button type="button" variant="outline" onClick={() => setConfirm(null)} disabled={starting}>{tr.common.cancel}</Button>
             <Button type="button" data-autofocus onClick={() => void start(confirm)} disabled={starting}>
               {starting ? t.starting : t.start}
             </Button>

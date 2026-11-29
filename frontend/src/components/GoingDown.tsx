@@ -2,11 +2,11 @@ import { CheckCircle2, Loader2, PowerOff, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { SystemPowerAction } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { nextPhase, type DownPhase } from '../lib/systemPower';
 import { Button } from './ui/button';
 
-const t = cs.sysPower.down;
+const t = tr.sysPower.down;
 const POLL_MS = 3000;
 const PROBE_TIMEOUT_MS = 4000;
 

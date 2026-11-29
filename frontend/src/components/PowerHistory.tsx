@@ -2,15 +2,15 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { DiskPowerHistory } from '../api/types';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { formatNumber, formatPercent } from '../lib/format';
 import { perDay, recentChanges, timeline, type SegmentKind } from '../lib/powerHistory';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.power.history;
+const t = tr.power.history;
 const segCls: Record<SegmentKind, string> = { active: 'bg-primary', asleep: 'bg-muted-foreground/40', untracked: 'bg-transparent' };
-const time = (ms: number) => new Date(ms).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const time = (ms: number) => new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function Counter({ label, value, rate, limit, warn, rateKnown }: {
   label: string; value: number | null; rate: number | null; limit: number; warn: boolean; rateKnown: boolean;
@@ -47,7 +47,7 @@ export function PowerHistory({ diskId }: { diskId: string }) {
   const head = (
     <div className="flex items-center justify-between gap-2">
       <h3 className="text-sm font-medium">{t.title}</h3>
-      <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={busy} aria-label={cs.power.refresh}>
+      <Button type="button" size="sm" variant="outline" onClick={() => void load()} disabled={busy} aria-label={tr.power.refresh}>
         <RefreshCw className="h-4 w-4" aria-hidden />
       </Button>
     </div>
@@ -57,7 +57,7 @@ export function PowerHistory({ diskId }: { diskId: string }) {
       <section aria-label={t.title} className="space-y-3 border-t border-border pt-4">
         {head}
         {failed ? <p role="alert" className="text-sm text-danger">{t.loadError}</p>
-          : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-24 w-full" /></div>}
+          : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-24 w-full" /></div>}
       </section>
     );
   }
@@ -99,7 +99,7 @@ export function PowerHistory({ diskId }: { diskId: string }) {
               <summary className="cursor-pointer text-muted-foreground">{t.changes}</summary>
               <ul className="mt-2 space-y-1">
                 {changes.map((e) => (
-                  <li key={e.t} className="flex justify-between gap-3"><span>{time(e.t)}</span><span>{cs.power.state[e.state]}</span></li>
+                  <li key={e.t} className="flex justify-between gap-3"><span>{time(e.t)}</span><span>{tr.power.state[e.state]}</span></li>
                 ))}
               </ul>
             </details>

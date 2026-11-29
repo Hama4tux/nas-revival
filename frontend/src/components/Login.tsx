@@ -1,11 +1,12 @@
 import { Server } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api/client';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
+import { LangToggle } from './LangToggle';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
-const t = cs.login;
+const t = tr.login;
 
 export function Login({ onSuccess }: { onSuccess: () => void }) {
   const [username, setUsername] = useState('');
@@ -36,14 +37,15 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
+      <LangToggle className="absolute right-3 top-3 flex h-9 items-center rounded-lg px-2.5 text-sm hover:bg-muted" />
       <form onSubmit={submit} className="w-full max-w-sm glass rounded-2xl bg-card/80 p-6 shadow-xl backdrop-blur-xl">
         <div className="mb-5 flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow">
             <Server className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <h1 className="text-lg font-semibold leading-tight">{cs.product}</h1>
+            <h1 className="text-lg font-semibold leading-tight">{tr.product}</h1>
             <p className="text-sm text-muted-foreground">{t.subtitle}</p>
           </div>
         </div>

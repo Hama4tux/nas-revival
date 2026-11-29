@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 import type { ProcessInfo } from '../api/types';
 
 export type ProcessSort = 'cpu' | 'memory' | 'name' | 'pid';
@@ -15,7 +16,7 @@ export function sortProcesses(list: ProcessInfo[], by: ProcessSort): ProcessInfo
   const cmp: Record<ProcessSort, (a: ProcessInfo, b: ProcessInfo) => number> = {
     cpu: (a, b) => b.cpuPercent - a.cpuPercent || b.rssBytes - a.rssBytes,
     memory: (a, b) => b.rssBytes - a.rssBytes,
-    name: (a, b) => a.name.localeCompare(b.name, 'cs'),
+    name: (a, b) => a.name.localeCompare(b.name, locale),
     pid: () => 0,
   };
   return [...list].sort((a, b) => cmp[by](a, b) || a.pid - b.pid);

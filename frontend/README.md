@@ -1,6 +1,6 @@
 # NAS Revival frontend
 
-Static web UI for the NAS Revival administration API (`../docs/api/v1.md`). The Go backend serves the built files from `dist/` together with `/api/v1`. UI language is Czech (all texts in `src/i18n/cs.ts`).
+Static web UI for the NAS Revival administration API (`../docs/api/v1.md`). The Go backend serves the built files from `dist/` together with `/api/v1`. UI languages are Czech and English: all texts live in `src/i18n/cs.ts` (reference) and `src/i18n/en.ts` (same keys, checked by a test); components read them through `tr` from `src/i18n`. The language is picked once at start-up (saved choice, else browser language) and a switch reloads the page.
 
 ## Stack
 

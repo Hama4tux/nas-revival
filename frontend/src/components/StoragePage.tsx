@@ -2,7 +2,7 @@ import { Activity, AlertTriangle, ChevronDown, HardDrive, Moon, RefreshCw, Usb }
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { StorageDisk, StoragePartition, StorageReport } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { formatBytes, ratioPercent } from '../lib/format';
 import { diskTitle, diskWarnings, unpartitionedBytes } from '../lib/storage';
 import { ActivityPanel } from './ActivityPanel';
@@ -15,7 +15,7 @@ import { Widget } from './ui/card';
 import { Progress } from './ui/progress';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.storage;
+const t = tr.storage;
 const dash = '–';
 
 function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
@@ -54,7 +54,7 @@ function PartitionItem({ p }: { p: StoragePartition }) {
       )}
       {p.usage && pct != null && (
         <div className="mt-2 space-y-1">
-          <Progress value={pct} label={cs.overview.ariaUsage(p.mounts[0]?.point ?? p.name, pct)} />
+          <Progress value={pct} label={tr.overview.ariaUsage(p.mounts[0]?.point ?? p.name, pct)} />
           <p className="text-xs text-muted-foreground tabular-nums">
             {t.usage(formatBytes(p.usage.usedBytes), formatBytes(p.usage.totalBytes), formatBytes(p.usage.availableBytes))}
           </p>
@@ -114,14 +114,14 @@ function DiskCard({ d }: { d: StorageDisk }) {
           <Button type="button" variant="ghost" size="sm" aria-expanded={smartOpen} aria-controls={smartId}
             onClick={() => setSmartOpen((v) => !v)}>
             <Activity className="h-4 w-4" aria-hidden />
-            {smartOpen ? cs.smart.close : cs.smart.open}
+            {smartOpen ? tr.smart.close : tr.smart.open}
             <ChevronDown className={`h-4 w-4 transition-transform ${smartOpen ? 'rotate-180' : ''}`} aria-hidden />
           </Button>
           {smartOpen && <div id={smartId} className="mt-3"><SmartPanel diskId={d.id} /></div>}
           <Button type="button" variant="ghost" size="sm" aria-expanded={powerOpen} aria-controls={powerId}
             onClick={() => setPowerOpen((v) => !v)}>
             <Moon className="h-4 w-4" aria-hidden />
-            {powerOpen ? cs.power.close : cs.power.open}
+            {powerOpen ? tr.power.close : tr.power.open}
             <ChevronDown className={`h-4 w-4 transition-transform ${powerOpen ? 'rotate-180' : ''}`} aria-hidden />
           </Button>
           {powerOpen && <div id={powerId} className="mt-3"><PowerPanel diskId={d.id} /></div>}
@@ -152,7 +152,7 @@ export function StoragePage({ readOnly }: { readOnly: boolean }) {
       </div>
       {failed && <p role="alert" className="text-sm text-danger">{t.loadError}</p>}
       {!data ? (
-        !failed && <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-64 w-full" /></div>
+        !failed && <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-64 w-full" /></div>
       ) : data.disks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t.noDisks}</p>
       ) : (

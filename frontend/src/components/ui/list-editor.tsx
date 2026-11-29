@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useId } from 'react';
-import { cs } from '../../i18n/cs';
+import { tr } from '../../i18n';
 import { Button } from './button';
 import { Input } from './input';
 
@@ -19,7 +19,7 @@ export function ListEditor({ legend, hint, error, values, max, onChange, itemLab
           <Input value={v} placeholder={placeholder} aria-label={itemLabel(i + 1)} aria-invalid={!!error} aria-describedby={desc}
             autoComplete="off" spellCheck={false} className="aria-[invalid=true]:border-danger"
             onChange={(e) => onChange(values.map((x, j) => (j === i ? e.target.value : x)))} />
-          <Button type="button" variant="outline" size="icon" aria-label={`${cs.common.remove}: ${itemLabel(i + 1)}`}
+          <Button type="button" variant="outline" size="icon" aria-label={`${tr.common.remove}: ${itemLabel(i + 1)}`}
             onClick={() => onChange(values.filter((_, j) => j !== i))}>
             <Trash2 className="h-4 w-4" aria-hidden />
           </Button>

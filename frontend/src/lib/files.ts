@@ -1,5 +1,5 @@
 import type { FileBatch } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 
 const base = (share: string) => `/files/${encodeURIComponent(share)}`;
 
@@ -21,7 +21,7 @@ const utf8Len = (s: string) => new TextEncoder().encode(s).length;
 
 /** Same rules as the helper (ValidFileName); null when the name is fine. */
 export function nameProblem(n: string): string | null {
-  const t = cs.files.name;
+  const t = tr.files.name;
   if (n === '') return t.empty;
   if (n === '.' || n === '..' || n === '.recycle' || n.startsWith('.nas-upload-')) return t.reserved;
   if (utf8Len(n) > 255) return t.long;
@@ -35,7 +35,7 @@ export function nameProblem(n: string): string | null {
 export function batchProblem(r: FileBatch): string | null {
   const first = r.failed[0];
   if (!first) return null;
-  return cs.files.partial(r.done, r.failed.length, `${first.path}: ${first.message}`);
+  return tr.files.partial(r.done, r.failed.length, `${first.path}: ${first.message}`);
 }
 
 /** "12 %" style progress of an upload. */

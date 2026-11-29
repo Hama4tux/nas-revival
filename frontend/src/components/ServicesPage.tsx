@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ServiceAction, ServiceInfo, ServiceList, ServiceLog } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { locale, tr } from '../i18n';
 import { formatBytes, formatPercent } from '../lib/format';
 import {
   groupPorts, isDangerAction, isProblem, isRunning, needsConfirm, portSummary, priorityTone, problems, sortServices, stateTone, type Tone,
@@ -18,18 +18,18 @@ import { NfsPanel } from './NfsPanel';
 import { SmbPanel } from './SmbPanel';
 import { SshPanel } from './SshPanel';
 
-const t = cs.services;
+const t = tr.services;
 // systemctl show costs ~50 ms per unit on the NSA310; 10 s keeps an open page cheap.
 const POLL_MS = 10_000;
 const LOG_LINES = [50, 100, 200];
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
-    if (e.status === 503) return cs.errors.helperDown;
-    if ([400, 404, 409, 500].includes(e.status)) return e.message || cs.errors.generic;
+    if (e.status === 0) return tr.errors.network;
+    if (e.status === 503) return tr.errors.helperDown;
+    if ([400, 404, 409, 500].includes(e.status)) return e.message || tr.errors.generic;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 const DOT: Record<Tone, string> = {
@@ -38,7 +38,7 @@ const DOT: Record<Tone, string> = {
 
 const dateTime = (iso: string | null) => {
   const d = iso ? new Date(iso) : null;
-  return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('cs-CZ') : '–';
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleString(locale) : '–';
 };
 
 function Meta({ label, children }: { label: string; children: React.ReactNode }) {
@@ -126,7 +126,7 @@ function ConfirmDialog({ s, action, busy, err, onClose, onConfirm }: {
   return (
     <Dialog title={t.confirm.title(label, s.label)} onClose={onClose} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
         <Button type="button" variant={action === 'stop' || action === 'disable' ? 'destructive' : 'default'} onClick={onConfirm} disabled={busy}>
           {busy ? t.actionBusy : label}
         </Button>
@@ -166,7 +166,7 @@ function LogDialog({ s, onClose }: { s: ServiceInfo; onClose: () => void }) {
         <Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
           <RefreshCw className="h-4 w-4" aria-hidden />{t.logRefresh}
         </Button>
-        <Button type="button" size="sm" onClick={onClose}>{cs.common.close}</Button>
+        <Button type="button" size="sm" onClick={onClose}>{tr.common.close}</Button>
       </>}>
       {err && <p role="alert" className="font-medium text-danger">{err}</p>}
       {!log && !err && <Skeleton className="h-40 w-full" />}
@@ -177,7 +177,7 @@ function LogDialog({ s, onClose }: { s: ServiceInfo; onClose: () => void }) {
             const tone = priorityTone(e.priority);
             return (
               <li key={i} className={`whitespace-pre-wrap break-words py-0.5 ${tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : ''}`}>
-                <span className="text-muted-foreground">{new Date(e.time).toLocaleString('cs-CZ')}</span>{' '}
+                <span className="text-muted-foreground">{new Date(e.time).toLocaleString(locale)}</span>{' '}
                 {e.ident && <span className="text-muted-foreground">{e.ident}{e.pid ? `[${e.pid}]` : ''}: </span>}
                 {e.message}
               </li>
@@ -230,8 +230,8 @@ function ServiceListPanel({ readOnly }: { readOnly: boolean }) {
 
   if (!data) {
     return failed
-      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{cs.common.retry}</Button></p>
-      : <div aria-busy="true" aria-label={cs.common.loading}><Skeleton className="h-48 w-full" /></div>;
+      ? <p role="alert" className="text-danger">{t.loadError} <Button variant="outline" size="sm" onClick={() => void load()}>{tr.common.retry}</Button></p>
+      : <div aria-busy="true" aria-label={tr.common.loading}><Skeleton className="h-48 w-full" /></div>;
   }
   const list = sortServices(data.services);
   const bad = problems(list);
@@ -281,13 +281,13 @@ export function ServicesPage({ readOnly }: { readOnly: boolean }) {
   }
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label={cs.pages.services.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
+      <div role="tablist" aria-label={tr.pages.services.title} className="flex flex-wrap gap-2" onKeyDown={onKey}>
         {TABS.map((k) => (
           <button key={k} ref={(el) => { refs.current[k] = el; }} type="button" role="tab" id={`svc-tab-${k}`}
             aria-selected={tab === k} aria-controls={`svc-panel-${k}`} tabIndex={tab === k ? 0 : -1}
             className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === k ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
             onClick={() => setTab(k)}>
-            {cs.smb.tabs[k]}
+            {tr.smb.tabs[k]}
           </button>
         ))}
       </div>

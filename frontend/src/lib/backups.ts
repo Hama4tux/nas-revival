@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import type { BackupStatus } from '../api/types';
 
 export type BackupBadge = 'ok' | 'failed' | 'warning' | 'never';
@@ -12,15 +13,15 @@ export function backupBadge(b: Pick<BackupStatus, 'lastResult'>): BackupBadge {
   }
 }
 
-/** Czech relative age ("před 3 hodinami") of an ISO time; empty for an unparsable one. */
+/** Relative age ("před 3 hodinami", "3 hours ago") of an ISO time; empty for an unparsable one. */
 export function formatAge(iso: string | null, nowMs: number): string {
   const at = iso ? Date.parse(iso) : NaN;
   if (!Number.isFinite(at)) return '';
   const min = Math.max(0, Math.floor((nowMs - at) / 60000));
-  if (min < 1) return 'právě teď';
-  if (min < 60) return `před ${min} min`;
+  if (min < 1) return tr.fmt.justNow;
+  if (min < 60) return tr.fmt.agoMin(min);
   const h = Math.floor(min / 60);
-  if (h < 24) return h === 1 ? 'před 1 hodinou' : `před ${h} hodinami`;
+  if (h < 24) return tr.fmt.agoHours(h);
   const d = Math.floor(h / 24);
-  return d === 1 ? 'před 1 dnem' : `před ${d} dny`;
+  return tr.fmt.agoDays(d);
 }

@@ -30,7 +30,7 @@
   <img src="docs/assets/ui-overview.png" alt="NAS Revival web UI – overview with health, resources, storage and services" width="88%">
 </p>
 
-<p align="center"><sub>Dashboard in demo mode (<code>npm run dev:mock</code>) – the health panel flags a failed service and a nearly full volume. The UI is in Czech for now, English is planned.</sub></p>
+<p align="center"><sub>Dashboard in demo mode (<code>npm run dev:mock</code>) – the health panel flags a failed service and a nearly full volume. The UI is available in Czech and English (switch in the top bar).</sub></p>
 
 ## 🤔 Why
 

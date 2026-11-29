@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ProcessInfo, ProcessKillResult, ProcessList } from '../api/types';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { formatBytes, formatPercent } from '../lib/format';
 import { filterProcesses, killPath, sortProcesses, userProcesses, type ProcessSort } from '../lib/processes';
 import { Badge } from './ui/badge';
@@ -13,7 +13,7 @@ import { Dialog } from './ui/dialog';
 import { Input } from './ui/input';
 import { Skeleton } from './ui/skeleton';
 
-const t = cs.processes;
+const t = tr.processes;
 const SORTS: ProcessSort[] = ['cpu', 'memory', 'name', 'pid'];
 const PAGE = 50;
 
@@ -23,7 +23,7 @@ function KillDialog({ p, busy, err, onClose, onKill }: {
   return (
     <Dialog title={t.confirmTitle(p.name)} onClose={onClose} busy={busy}
       footer={<>
-        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
         <Button type="button" variant="outline" className="text-danger" onClick={() => onKill(true)} disabled={busy}>{t.force}</Button>
         <Button type="button" variant="destructive" onClick={() => onKill(false)} disabled={busy} data-autofocus>
           {busy ? t.stopping : t.stop}
@@ -118,7 +118,7 @@ export function ProcessesPanel({ readOnly }: { readOnly: boolean }) {
       <div role="alert" className="glass rounded-lg border-danger/40 p-3 text-sm text-danger">
         {error.status === 503 ? t.unavailable : t.loadError}
       </div>
-    ) : <Skeleton className="h-96 rounded-xl" aria-busy="true" aria-label={cs.common.loading} />;
+    ) : <Skeleton className="h-96 rounded-xl" aria-busy="true" aria-label={tr.common.loading} />;
   }
   const total = userProcesses(list.processes, kernel).length;
   const rows = all ? shown : shown.slice(0, PAGE);

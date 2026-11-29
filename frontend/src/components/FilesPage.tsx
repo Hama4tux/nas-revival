@@ -2,7 +2,7 @@ import { ChevronRight, File, Folder, FolderPlus, Link2, Loader2, MoveRight, Penc
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { BackupEntry, FileBatch, FileList, FileShare, FileShareList } from '../api/types';
-import { cs } from '../i18n/cs';
+import { tr } from '../i18n';
 import { breadcrumbs, joinPath } from '../lib/backupVersions';
 import { actionUrl, batchProblem, fileDownloadUrl, listUrl, nameProblem, percent, uploadUrl } from '../lib/files';
 import { formatBytes } from '../lib/format';
@@ -16,24 +16,24 @@ import { Field, invalidCls } from './ui/field';
 import { Input } from './ui/input';
 import { Progress } from './ui/progress';
 
-const t = cs.files;
+const t = tr.files;
 const MAX_UPLOADS = 2;
 
 function apiMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 0) return cs.errors.network;
+    if (e.status === 0) return tr.errors.network;
     if (e.status === 503) return t.unavailable;
     if (e.message && [400, 403, 404, 409, 413, 429, 500].includes(e.status)) return e.message;
   }
-  return cs.errors.generic;
+  return tr.errors.generic;
 }
 
 function Loading() {
-  return <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{cs.common.loading}</p>;
+  return <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{tr.common.loading}</p>;
 }
 
 function ErrorRetry({ msg, onRetry }: { msg: string; onRetry: () => void }) {
-  return <p role="alert" className="text-danger">{msg} <Button type="button" variant="outline" size="sm" onClick={onRetry}>{cs.common.retry}</Button></p>;
+  return <p role="alert" className="text-danger">{msg} <Button type="button" variant="outline" size="sm" onClick={onRetry}>{tr.common.retry}</Button></p>;
 }
 
 const disabledReason = (e: BackupEntry): string | null =>
@@ -149,7 +149,7 @@ function NameDialog({ title, initial, submit, onSubmit, onClose }: {
   }
   return (
     <Dialog title={title} onClose={onClose} busy={busy} footer={<>
-      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
       <Button type="button" onClick={() => void go()} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{submit}</Button>
     </>}>
       <form onSubmit={(e) => void go(e)}>
@@ -187,7 +187,7 @@ function MoveDialog({ share, from, names, onClose, onMoved }: {
   const crumbs = breadcrumbs(dest);
   return (
     <Dialog title={t.moveTitle(names.length)} onClose={onClose} busy={busy} footer={<>
-      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
       <Button type="button" onClick={() => void go()} disabled={busy || dest === from}>{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{t.moveHere}</Button>
     </>}>
       <p className="text-muted-foreground">{t.moveHint}</p>
@@ -227,7 +227,7 @@ function DeleteDialog({ share, recycle, paths, onClose, onDeleted }: {
   }
   return (
     <Dialog title={t.deleteTitle(paths.length)} onClose={onClose} busy={busy} footer={<>
-      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{cs.common.cancel}</Button>
+      <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{tr.common.cancel}</Button>
       <Button type="button" variant="destructive" onClick={() => void go()} disabled={busy}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{recycle ? t.deleteConfirm : t.deleteForeverConfirm}
       </Button>
