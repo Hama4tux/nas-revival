@@ -65,6 +65,55 @@ type FileManager struct {
 	// Statfs reports the free bytes of the filesystem of f.
 	Statfs func(f *os.File) (uint64, error)
 	Now    func() time.Time
+	// Mounts lists the mounts (/proc/self/mountinfo); nil means no USB
+	// volumes and Unix owners everywhere (tests).
+	Mounts func() []shares.Mount
+	// UsbRoot is where USB partitions are mounted ("" = UsbRoot; tests).
+	UsbRoot string
+}
+
+// UsbSharePrefix starts the name of a USB partition mounted below
+// /srv/usb, which administrators see in the File Station while it is
+// mounted (no share is created; ":" never appears in a share name).
+const UsbSharePrefix = "usb:"
+
+// mounts returns the current mounts (nil without Mounts).
+func (m *FileManager) mounts() []shares.Mount {
+	if m.Mounts == nil {
+		return nil
+	}
+	return m.Mounts()
+}
+
+// usbShares are the USB partitions mounted below root as shares.
+func usbShares(ms []shares.Mount, root string) []shares.Share {
+	if root == "" {
+		root = UsbRoot
+	}
+	var out []shares.Share
+	for _, mt := range ms {
+		name, ok := strings.CutPrefix(mt.Point, root+"/")
+		if !ok || name == "" || strings.Contains(name, "/") || !strings.HasPrefix(mt.Source, "/dev/") {
+			continue
+		}
+		out = append(out, shares.Share{Name: UsbSharePrefix + name, Description: "USB disk " + name,
+			Volume: root, Folder: name, ReadOnly: mt.ReadOnly})
+	}
+	return out
+}
+
+// noOwner reports whether path lies on a filesystem without Unix owners
+// (FAT, exFAT, NTFS): new entries keep the owner and modes of the mount.
+func noOwner(ms []shares.Mount, path string) bool {
+	best := ""
+	fs := ""
+	for _, mt := range ms {
+		p := strings.TrimSuffix(mt.Point, "/")
+		if (path == p || strings.HasPrefix(path, p+"/") || p == "") && len(p) >= len(best) {
+			best, fs = p, mt.FsType
+		}
+	}
+	return shares.NoOwnerFs(fs)
 }
 
 // FileShare is a share the caller may open.
@@ -73,6 +122,9 @@ type FileShare struct {
 	Description string `json:"description"`
 	Access      string `json:"access"` // rw | ro
 	Recycle     bool   `json:"recycle"`
+	// Usb marks a USB partition mounted below /srv/usb (administrators
+	// only, gone after unmount).
+	Usb bool `json:"usb,omitempty"`
 }
 
 // FileShareList is the result of fs.shares.
@@ -117,7 +169,9 @@ type fileCtx struct {
 	gid    int
 	user   string
 	acl    bool
-	root   *os.Root
+	// noOwner: FAT, exFAT or NTFS, whose mount options set owner and modes.
+	noOwner bool
+	root    *os.Root
 }
 
 func (c *fileCtx) close() { c.root.Close() }
@@ -182,6 +236,11 @@ func (m *FileManager) Shares(ctx context.Context, user string) (FileShareList, e
 			out.Shares = append(out.Shares, FileShare{Name: s.Name, Description: s.Description, Access: a, Recycle: s.Recycle.Enabled})
 		}
 	}
+	if m.isAdmin(db, user) {
+		for _, s := range usbShares(m.mounts(), m.UsbRoot) {
+			out.Shares = append(out.Shares, FileShare{Name: s.Name, Description: s.Description, Access: m.access(s, db, user), Usb: true})
+		}
+	}
 	return out, nil
 }
 
@@ -205,7 +264,15 @@ func (m *FileManager) open(user, share string, write bool) (*fileCtx, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, s := range cfg.Shares {
+	ms := m.mounts()
+	list := cfg.Shares
+	if strings.HasPrefix(share, UsbSharePrefix) {
+		list = nil
+		if m.isAdmin(db, user) {
+			list = usbShares(ms, m.UsbRoot)
+		}
+	}
+	for _, s := range list {
 		if s.Name != share {
 			continue
 		}
@@ -223,7 +290,9 @@ func (m *FileManager) open(user, share string, write bool) (*fileCtx, error) {
 		if err != nil {
 			return nil, notFound("Složka sdílení na disku chybí (svazek není připojený?).")
 		}
-		return &fileCtx{share: s, access: a, uid: uid, gid: g.GID, user: user, acl: m.HasACL(s.Volume), root: r}, nil
+		c := &fileCtx{share: s, access: a, uid: uid, gid: g.GID, user: user, root: r, noOwner: noOwner(ms, s.Path())}
+		c.acl = !c.noOwner && m.HasACL(s.Volume)
+		return c, nil
 	}
 	// Unknown and forbidden shares look the same.
 	return nil, notFound("Sdílená složka neexistuje nebo k ní nemáte přístup.")
@@ -345,6 +414,9 @@ func (m *FileManager) Open(ctx context.Context, user, share, p string) (*fileRes
 // own gives a new entry the caller as owner, group nas-users and, without
 // ACLs, the Samba modes.
 func (m *FileManager) own(c *fileCtx, f *os.File, dir bool) error {
+	if c.noOwner {
+		return nil
+	}
 	if err := m.Chown(f, c.uid, c.gid); err != nil {
 		return err
 	}
@@ -848,4 +920,14 @@ func (d *Dispatcher) handleFiles(ctx context.Context, req request, user string) 
 		return m.UploadAbort(ctx, user, a.Share, a.Path, a.Token)
 	}
 	return nil, invalid("", "Neznámá operace.")
+}
+
+// SysMounts reads /proc/self/mountinfo.
+func SysMounts() []shares.Mount {
+	f, err := os.Open("/proc/self/mountinfo")
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	return shares.ParseMountinfo(f)
 }

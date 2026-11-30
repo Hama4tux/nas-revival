@@ -450,7 +450,7 @@ export interface HardwarePoint { t: number; temps: Record<string, number>; fanRp
 export interface HardwareHistory { intervalSeconds: number; points: HardwarePoint[] }
 
 /** File Station (W4.1): GET /files, /files/{share}/list, move/delete results. */
-export interface FileShare { name: string; description: string; access: 'rw' | 'ro'; recycle: boolean }
+export interface FileShare { name: string; description: string; access: 'rw' | 'ro'; recycle: boolean; usb?: boolean }
 export interface FileShareList { shares: FileShare[]; noAccount: boolean }
 export interface FileList extends BackupBrowse { share: string; access: 'rw' | 'ro' }
 export interface FileItemError { path: string; message: string }

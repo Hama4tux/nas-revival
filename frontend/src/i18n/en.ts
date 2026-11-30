@@ -1061,7 +1061,7 @@ export const en: Dict = {
   usb: {
     title: 'USB disks', loadError: 'Could not load USB disks.', unavailable: 'The USB disk service is not available.',
     none: 'No USB disk is connected.',
-    hint: 'A mounted partition is in the /srv/usb/… folder and can be selected in Shared folders as the volume for a shared folder. Always safely eject the disk before unplugging it.',
+    hint: 'Administrators see a mounted partition in Files right away (until it is unmounted); it is in the /srv/usb/… folder and can also be selected in Shared folders as the volume for a shared folder. Always safely eject the disk before unplugging it.',
     noFs: 'no file system', mounted: (p: string) => `Mounted at ${p}`, mountedRo: 'read-only',
     notMounted: 'Not mounted', used: (u: string, t: string) => `${u} of ${t} used`,
     mount: 'Mount', mountRo: 'Mount read-only', unmount: 'Unmount', eject: 'Safely eject',
@@ -1091,6 +1091,7 @@ export const en: Dict = {
     noAccount: 'This account does not have access to files. Sign in with a NAS account.',
     noShares: 'You do not have access to any shared folder. The administrator sets access in Shared folders.',
     shares: 'Shared folders', pickShare: 'Select a shared folder', readOnly: 'read-only', recycle: 'with recycle bin',
+    usb: 'USB disk', usbHint: 'Mounted USB disk (administrators only). It disappears after unmounting it in Storage → USB disks; deleting is permanent, there is no recycle bin.',
     crumbs: 'Path in shared folder', emptyDir: 'The folder is empty.',
     truncated: 'The folder has more than 5000 items; only part of it is shown.', loadMore: 'Load more',
     badName: 'unsupported name', isLink: 'link', isOther: 'special file',

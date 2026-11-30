@@ -31,7 +31,9 @@
 
 - A share on a stick that is not mounted is unavailable (Samba logs it, File Station says the folder is
   missing) until the stick is mounted again under the same name.
-- exFAT/NTFS need a kernel with `CONFIG_EXFAT_FS`/`CONFIG_NTFS3_FS` (NAND write, owner decision).
+- exFAT/NTFS need a kernel with `CONFIG_EXFAT_FS`/`CONFIG_NTFS3_FS`. Since 2026-11-30 (kernel 6.12.119-nr1)
+  both are mounted like FAT (uid=0, gid=nas-users, fmask=0117, dmask=0007; exFAT `iocharset=utf8`, NTFS as
+  `ntfs3`), and the File Station skips chown/chmod on all three.
 - Mounts do not survive a reboot (no automount yet).
 
 ## Addendum 2026-11-27: destination of the COPY button

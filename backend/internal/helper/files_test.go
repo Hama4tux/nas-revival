@@ -3,6 +3,7 @@ package helper
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -397,5 +398,64 @@ func TestAdminsSeeEveryShareInFiles(t *testing.T) {
 	// Other accounts are not affected.
 	if l, _ := m.Shares(ctx, "eva"); len(l.Shares) != 0 {
 		t.Errorf("eva = %+v", l.Shares)
+	}
+}
+
+func TestUsbVolumesInFilesForAdminsOnly(t *testing.T) {
+	m, vol, rec := filesFixture(t)
+	ctx := context.Background()
+	usb := filepath.Join(vol, "usb")
+	for _, d := range []string{"usb/FOTKY", "usb/RO"} {
+		os.MkdirAll(filepath.Join(vol, d), 0o755)
+	}
+	os.WriteFile(filepath.Join(usb, "FOTKY", "a.jpg"), []byte("x"), 0o644)
+	m.UsbRoot = usb
+	m.Mounts = func() []shares.Mount {
+		return []shares.Mount{{Point: "/", FsType: "ext4", Source: "/dev/sda1"},
+			{Point: usb + "/FOTKY", FsType: "exfat", Source: "/dev/sdb1"},
+			{Point: usb + "/RO", FsType: "ext4", Source: "/dev/sdc1", ReadOnly: true},
+			{Point: usb + "/x/y", FsType: "ext4", Source: "/dev/sdd1"}}
+	}
+	base, _ := m.DB()
+	db := base
+	db.Passwd = append(append([]accounts.PasswdEntry{}, base.Passwd...), accounts.PasswdEntry{Name: "karel", UID: 1004, GID: 990})
+	db.Groups = append(append([]accounts.GroupEntry{}, base.Groups...), accounts.GroupEntry{Name: accounts.AdminGroup, GID: 991, Members: []string{"karel"}})
+	m.DB = func() (accounts.DB, error) { return db, nil }
+
+	l, err := m.Shares(ctx, "karel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s []string
+	for _, sh := range l.Shares {
+		if sh.Usb {
+			s = append(s, sh.Name+":"+sh.Access)
+		}
+	}
+	if g := strings.Join(s, ","); g != "usb:FOTKY:rw,usb:RO:ro" {
+		t.Errorf("usb shares = %s", g)
+	}
+	if fl, err := m.List(ctx, "karel", "usb:FOTKY", "", 0); err != nil || len(fl.Entries) != 1 {
+		t.Errorf("list = %+v %v", fl, err)
+	}
+	*rec = nil
+	if _, err := m.Mkdir(ctx, "karel", "usb:FOTKY", "", "nova"); err != nil {
+		t.Fatal(err)
+	}
+	if len(*rec) != 0 {
+		t.Errorf("exFAT entries must keep the mount owner, chown = %+v", *rec)
+	}
+	if _, err := m.Mkdir(ctx, "karel", "usb:RO", "", "x"); code(err) != CodeForbidden {
+		t.Errorf("read-only mount mkdir = %v", err)
+	}
+	// Not for other accounts, not for unmounted names.
+	if _, err := m.List(ctx, "jana", "usb:FOTKY", "", 0); code(err) != CodeNotFound {
+		t.Errorf("jana list = %v", err)
+	}
+	if l, _ := m.Shares(ctx, "jana"); strings.Contains(fmt.Sprint(l.Shares), "usb:") {
+		t.Errorf("jana sees %+v", l.Shares)
+	}
+	if _, err := m.List(ctx, "karel", "usb:x", "", 0); code(err) != CodeNotFound {
+		t.Errorf("unmounted list = %v", err)
 	}
 }

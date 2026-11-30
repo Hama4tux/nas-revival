@@ -277,7 +277,10 @@ systemctl daemon-reload
 ```
 
 Partitions whose UUID is in `/etc/nsa310-copy.exclude` (rescue stick) or labelled `nrinstall` (disk swap
-stick) are never mounted. exFAT and NTFS need the kernel options `CONFIG_EXFAT_FS` / `CONFIG_NTFS3_FS`.
+stick) are never mounted. exFAT and NTFS (mounted as `ntfs3`) need the kernel modules `exfat` / `ntfs3`
+(kernel 6.12.119-nr1 and later); like FAT they get root:nas-users 0770/0660 from the mount options.
+Administrators see every partition mounted below `/srv/usb` in the File Station as `usb:<name>` while it is
+mounted (ADR 0009 amendment 2026-11-30).
 
 Config export/import (W4.4, ADR 0011) needs nothing extra. After deploying, run `scripts/webui/e2e-config.sh`: it
 exports, previews and imports the own export (no change), checks that foreign files are refused, imports an extra NTP

@@ -22,7 +22,10 @@ type Volume struct {
 }
 
 // Mount is one line of mountinfo.
-type Mount struct{ Dev, Point, FsType, Source string }
+type Mount struct {
+	Dev, Point, FsType, Source string
+	ReadOnly                   bool
+}
 
 func unescapeMount(s string) string {
 	var b strings.Builder
@@ -56,14 +59,20 @@ func ParseMountinfo(r io.Reader) []Mount {
 		if sep < 6 || len(f) < sep+3 {
 			continue
 		}
-		out = append(out, Mount{Dev: f[2], Point: unescapeMount(f[4]), FsType: f[sep+1], Source: unescapeMount(f[sep+2])})
+		ro := f[5] == "ro" || strings.HasPrefix(f[5], "ro,")
+		out = append(out, Mount{Dev: f[2], Point: unescapeMount(f[4]), FsType: f[sep+1], Source: unescapeMount(f[sep+2]), ReadOnly: ro})
 	}
 	return out
 }
 
-// vfat only appears as a USB volume mounted by usb.mount (W4.2) with fixed
-// owner and modes; ext2/ext3 sticks are mounted by the ext4 driver.
-var dataFs = map[string]bool{"ext4": true, "xfs": true, "btrfs": true, "vfat": true}
+// vfat, exfat and ntfs3 only appear as USB volumes mounted by usb.mount
+// (W4.2) with fixed owner and modes; ext2/ext3 sticks are mounted by the
+// ext4 driver.
+var dataFs = map[string]bool{"ext4": true, "xfs": true, "btrfs": true, "vfat": true, "exfat": true, "ntfs3": true}
+
+// NoOwnerFs reports a filesystem without Unix owners and modes: the mount
+// options give everything one owner and mode, ACLs cannot be set.
+func NoOwnerFs(fs string) bool { return fs == "vfat" || fs == "exfat" || fs == "ntfs3" }
 
 // DataMounts filters the mounts that may carry shares: a mountpoint under
 // /srv/, a block device source, a data filesystem and a device other than the

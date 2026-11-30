@@ -404,7 +404,7 @@ func runHelper(args []string) error {
 		return c.Username
 	}
 	files := &helper.FileManager{Config: shm.LoadConfig, DB: shm.LoadDB, Recovery: recovery, HasACL: shm.Probe,
-		Chown: helper.SysFileChown, Statfs: helper.SysFstatfs, Now: time.Now}
+		Chown: helper.SysFileChown, Statfs: helper.SysFstatfs, Now: time.Now, Mounts: helper.SysMounts}
 	ln, err := helper.Listen(*sock, gid)
 	if err != nil {
 		return err

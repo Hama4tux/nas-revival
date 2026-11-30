@@ -76,7 +76,7 @@ type UsbManager struct {
 }
 
 var (
-	usbFS        = map[string]bool{"ext2": true, "ext3": true, "ext4": true, "vfat": true}
+	usbFS        = map[string]bool{"ext2": true, "ext3": true, "ext4": true, "vfat": true, "exfat": true, "ntfs": true}
 	kernelNameRe = regexp.MustCompile(`^sd[a-z]{1,2}[0-9]{0,3}$`)
 	mountNameBad = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 	// The install stick of the disk swap (scripts/debian/disk-swap) is never mounted.
@@ -142,8 +142,6 @@ func (m *UsbManager) List(ctx context.Context) (UsbList, error) {
 				up.Blocked = "Odkládací oddíl."
 			case up.FSType == "":
 				up.Blocked = "Bez souborového systému."
-			case up.FSType == "exfat" || up.FSType == "ntfs":
-				up.Blocked = "Jádro NASu zatím neumí " + strings.ToUpper(up.FSType) + "; připojit jde ext4 nebo FAT32."
 			case !usbFS[up.FSType]:
 				up.Blocked = "Nepodporovaný souborový systém " + up.FSType + "."
 			case up.MountPoint != "" && !up.Ours:
@@ -218,7 +216,7 @@ func (m *UsbManager) Mount(ctx context.Context, diskID, part string, readOnly bo
 	if readOnly {
 		opts = append(opts, "ro")
 	}
-	if p.FSType == "vfat" {
+	if p.FSType == "vfat" || p.FSType == "exfat" || p.FSType == "ntfs" {
 		db, err := m.DB()
 		if err != nil {
 			return UsbList{}, internalErr("Nelze načíst uživatelské účty.")
@@ -227,14 +225,23 @@ func (m *UsbManager) Mount(ctx context.Context, diskID, part string, readOnly bo
 		if !ok {
 			return UsbList{}, internalErr("Skupina nas-users neexistuje.")
 		}
-		// FAT has no owners: everything is root:nas-users 0770/0660, the
-		// shared folders and Samba decide who sees what.
-		opts = append(opts, "uid=0", "gid="+strconv.Itoa(g.GID), "fmask=0117", "dmask=0007", "utf8", "shortname=mixed", "flush")
+		// FAT, exFAT and NTFS get no owners: everything is root:nas-users
+		// 0770/0660, the shared folders and Samba decide who sees what.
+		opts = append(opts, "uid=0", "gid="+strconv.Itoa(g.GID), "fmask=0117", "dmask=0007")
+		switch p.FSType {
+		case "vfat":
+			opts = append(opts, "utf8", "shortname=mixed", "flush")
+		case "exfat":
+			opts = append(opts, "iocharset=utf8")
+		}
 	}
 	point := path.Join(UsbRoot, MountName(p.Label, p.Name, func(n string) bool { return m.Taken(path.Join(UsbRoot, n)) }))
 	fs := p.FSType
-	if fs == "ext2" || fs == "ext3" {
+	switch fs {
+	case "ext2", "ext3":
 		fs = "ext4"
+	case "ntfs":
+		fs = "ntfs3"
 	}
 	if out, err := m.Run(ctx, "systemd-mount", "--no-ask-password", "--collect", "--fsck=no", "-t", fs, "-o", strings.Join(opts, ","), "/dev/"+p.Name, point); err != nil {
 		slog.Warn("helper: usb.mount failed", "dev", p.Name, "err", err, "out", strings.TrimSpace(string(out)))

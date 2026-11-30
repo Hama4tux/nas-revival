@@ -27,6 +27,8 @@ func usbFixture(t *testing.T) (*UsbManager, *[]string) {
 			{Name: "sdb1", FSType: sp("ext4"), FSUUID: sp("bd2334f5-c317-40e6-8b7e-f74c7456460b"), Label: sp("rootfs")}}},
 		{ID: "usb-Kingston", Name: "sdc", Bus: "usb", Partitions: []storage.Partition{
 			{Name: "sdc1", FSType: sp("exfat"), Label: sp("BIG")},
+			{Name: "sdc3", FSType: sp("ntfs"), Label: sp("WIN")},
+			{Name: "sdc4", FSType: sp("hfsplus")},
 			{Name: "sdc2", FSType: sp("vfat"), Label: sp("Fotky 2026/č")}}},
 		{ID: "usb-Ext", Name: "sdd", Bus: "usb", Partitions: []storage.Partition{
 			{Name: "sdd1", FSType: sp("ext4"), Label: sp("data"), Mounts: []storage.Mount{{Point: "/srv/usb/data"}},
@@ -70,7 +72,7 @@ func TestUsbListBlocksWhatMustNotBeMounted(t *testing.T) {
 	if _, ok := got["sda3"]; ok {
 		t.Error("internal disk listed")
 	}
-	for name, want := range map[string]string{"sdb1": "Záchranná", "sdc1": "EXFAT", "sdc2": "", "sdd1": "", "sde1": "Připojeno jinde", "sdf1": "instalační"} {
+	for name, want := range map[string]string{"sdb1": "Záchranná", "sdc1": "", "sdc2": "", "sdc3": "", "sdc4": "Nepodporovaný", "sdd1": "", "sde1": "Připojeno jinde", "sdf1": "instalační"} {
 		if g := got[name]; (want == "") != (g == "") || !strings.Contains(g, want) {
 			t.Errorf("%s blocked = %q, want %q", name, g, want)
 		}
@@ -87,8 +89,21 @@ func TestUsbMountArgs(t *testing.T) {
 	if len(*runs) != 1 || (*runs)[0] != want {
 		t.Errorf("run = %q", *runs)
 	}
+	for part, want := range map[string]string{
+		"sdc1": "-t exfat -o nosuid,nodev,noexec,noatime,ro,uid=0,gid=990,fmask=0117,dmask=0007,iocharset=utf8 /dev/sdc1 /srv/usb/BIG",
+		"sdc3": "-t ntfs3 -o nosuid,nodev,noexec,noatime,ro,uid=0,gid=990,fmask=0117,dmask=0007 /dev/sdc3 /srv/usb/WIN",
+	} {
+		*runs = nil
+		if _, err := m.Mount(ctx, "usb-Kingston", part, true, "admin"); err != nil {
+			t.Fatal(err)
+		}
+		if len(*runs) != 1 || (*runs)[0] != "systemd-mount --no-ask-password --collect --fsck=no "+want {
+			t.Errorf("run = %q", *runs)
+		}
+	}
+	*runs = []string{"vfat"}
 	for _, c := range []struct{ disk, part string }{
-		{"usb-Cruzer", "sdb1"}, {"usb-Kingston", "sdc1"}, {"usb-Copy", "sde1"}, {"usb-Install", "sdf1"},
+		{"usb-Cruzer", "sdb1"}, {"usb-Kingston", "sdc4"}, {"usb-Copy", "sde1"}, {"usb-Install", "sdf1"},
 		{"usb-Ext", "sdd1"}, {"ata-WDC", "sda3"}, {"usb-Kingston", "sdb1"}, {"usb-Kingston", "../sda3"},
 	} {
 		if _, err := m.Mount(ctx, c.disk, c.part, true, "admin"); err == nil {

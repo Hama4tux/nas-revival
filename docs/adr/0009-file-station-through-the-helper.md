@@ -35,6 +35,12 @@
   (`io.CopyN`, Content-Length required, 60 s idle deadline, fsync), then `fs.uploadCommit` renames it
   (access re-checked) or `fs.uploadAbort` removes it. At most 2 uploads at once (429 otherwise).
 
+- Amended 2026-11-30 (owner): a USB partition mounted below `/srv/usb` (W4.2, ADR 0010) appears to
+  administrators as share `usb:<mount name>` while it is mounted – no shares.json entry, gone after
+  unmount, read-only when mounted read-only, no recycle bin. `:` never occurs in a share name, so the names
+  cannot collide; other accounts get the usual 404. On FAT, exFAT and NTFS (mountinfo of the share path) new
+  entries keep the owner and modes from the mount options (no chown/chmod).
+
 ## Consequences
 
 - API: `/api/v1/files…` for role user and above (see API_DESIGN). No jobs yet: copy, cross-share move

@@ -224,9 +224,10 @@ func volumeMissing(v string) error {
 // applyFS gives a folder its owner, mode and (in ACL mode) ACLs.
 func (m *ShareManager) applyFS(ctx context.Context, s shares.Share, db accounts.DB, vol shares.Volume, adopted bool) error {
 	path := s.Path()
-	// FAT has no owners or modes: the USB mount options give root:nas-users
-	// 0770/0660 to everything (W4.2), Samba enforces the rest.
-	if vol.FsType == "vfat" {
+	// FAT, exFAT and NTFS have no Unix owners or modes here: the USB mount
+	// options give root:nas-users 0770/0660 to everything (W4.2), Samba
+	// enforces the rest.
+	if shares.NoOwnerFs(vol.FsType) {
 		return nil
 	}
 	if vol.ACL {

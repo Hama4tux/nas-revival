@@ -28,7 +28,7 @@ Running Debian 13.8 armel, kernel 6.12.119, DT `kirkwood-nsa310a` (checked 2026-
 | Power after outage | — | observed: stays off | not configurable known; recovery plan covers it |
 | Disk standby | ATA standby via hdparm | unknown on this disk | `hdparm` not installed yet; system shares disk (see below) |
 | SMART | ATA SMART via smartctl | verified | self-test long running/scheduled 2026-11-25 |
-| exFAT / NTFS | kernel modules | unsupported (current kernel) | needs new kernel build (FEATURE_MATRIX STOR-16) |
+| exFAT / NTFS | kernel modules `exfat`, `ntfs3` | supported since kernel 6.12.119-nr1 (2026-11-30: USB mount, COPY button) | FEATURE_MATRIX STOR-16 |
 | Watchdog | Orion watchdog | declared | not enabled; candidate for M5 |
 | Crypto offload | Marvell CESA | declared | not used; TLS in Go software |
 

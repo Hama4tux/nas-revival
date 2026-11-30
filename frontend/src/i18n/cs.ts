@@ -1060,7 +1060,7 @@ export const cs = {
   usb: {
     title: 'USB disky', loadError: 'USB disky se nepodařilo načíst.', unavailable: 'Služba pro USB disky není dostupná.',
     none: 'Žádný USB disk není připojený.',
-    hint: 'Připojený oddíl je ve složce /srv/usb/… a v Sdílení ho jde vybrat jako svazek pro sdílenou složku. Před vytažením disk vždy bezpečně vysuňte.',
+    hint: 'Připojený oddíl uvidí správci hned v Souborech (dokud ho neodpojíte); je ve složce /srv/usb/… a v Sdílení ho jde vybrat i jako svazek pro sdílenou složku. Před vytažením disk vždy bezpečně vysuňte.',
     noFs: 'bez souborového systému', mounted: (p: string) => `Připojeno v ${p}`, mountedRo: 'jen ke čtení',
     notMounted: 'Nepřipojeno', used: (u: string, t: string) => `obsazeno ${u} z ${t}`,
     mount: 'Připojit', mountRo: 'Připojit jen ke čtení', unmount: 'Odpojit', eject: 'Bezpečně vysunout',
@@ -1090,6 +1090,7 @@ export const cs = {
     noAccount: 'Tento účet nemá přístup k souborům. Přihlaste se účtem NASu.',
     noShares: 'Nemáte přístup k žádné sdílené složce. Přístup nastavuje správce v části Sdílení.',
     shares: 'Sdílené složky', pickShare: 'Vyberte sdílenou složku', readOnly: 'jen čtení', recycle: 's košem',
+    usb: 'USB disk', usbHint: 'Připojený USB disk (vidí jen správci). Zmizí po odpojení v Úložišti → USB disky; smazání je trvalé, bez koše.',
     crumbs: 'Cesta ve sdílené složce', emptyDir: 'Složka je prázdná.',
     truncated: 'Složka má víc než 5000 položek, zobrazuje se jen část.', loadMore: 'Načíst další',
     badName: 'nepodporovaný název', isLink: 'odkaz', isOther: 'speciální soubor',

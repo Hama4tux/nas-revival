@@ -261,6 +261,11 @@ function Crumbs({ root, crumbs, onPick }: { root: string; crumbs: { name: string
 
 type Modal = null | { kind: 'mkdir' } | { kind: 'rename'; name: string } | { kind: 'move' } | { kind: 'delete' };
 
+/** A USB partition is listed by its mount name, without the usb: prefix. */
+function shareLabel(s: FileShare): string {
+  return s.usb ? s.name.replace(/^usb:/, '') : s.name;
+}
+
 function ShareBrowser({ share, up }: { share: FileShare; up: ReturnType<typeof useUploads> }) {
   const [path, setPath] = useState('');
   const [page, setPage] = useState<FileList | null>(null);
@@ -428,8 +433,9 @@ export function FilesPage() {
               <li key={s.name}>
                 <button type="button" aria-current={s.name === share.name ? 'true' : undefined} onClick={() => setCurrent(s.name)}
                   className={`flex w-full flex-col rounded-md px-3 py-2 text-left text-sm ${s.name === share.name ? 'bg-primary/15 font-semibold ring-1 ring-inset ring-primary/30' : 'hover:bg-muted'}`}>
-                  <span className="break-all">{s.name}</span>
+                  <span className="break-all">{shareLabel(s)}</span>
                   <span className="flex flex-wrap gap-1 pt-0.5">
+                    {s.usb && <Badge>{t.usb}</Badge>}
                     {s.access === 'ro' && <Badge>{t.readOnly}</Badge>}
                     {s.recycle && <Badge>{t.recycle}</Badge>}
                   </span>
@@ -440,8 +446,9 @@ export function FilesPage() {
         </Widget>
         <UploadPanel up={up} />
       </div>
-      <Widget id="files-browser" title={share.name} icon={<Folder className="h-4 w-4" aria-hidden />}>
-        {share.description && <p className="mb-2 text-sm text-muted-foreground">{share.description}</p>}
+      <Widget id="files-browser" title={shareLabel(share)} icon={<Folder className="h-4 w-4" aria-hidden />}>
+        {share.usb ? <p className="mb-2 text-sm text-muted-foreground">{t.usbHint}</p>
+          : share.description && <p className="mb-2 text-sm text-muted-foreground">{share.description}</p>}
         <ShareBrowser key={share.name} share={share} up={up} />
       </Widget>
     </div>
