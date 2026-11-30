@@ -90,7 +90,6 @@ function CopyCard({ readOnly }: { readOnly: boolean }) {
   }
 
   const missing = share !== '' && !targets.includes(share);
-  const dirty = saved !== null && (share !== saved.share || (share !== '' && folder.trim() !== saved.folder));
   return (
     <section aria-label={c.title} className="space-y-3 rounded-lg border border-border p-3">
       <h3 className="font-semibold">{c.title}</h3>
@@ -119,11 +118,10 @@ function CopyCard({ readOnly }: { readOnly: boolean }) {
           {saved.share === '' ? <p className="text-xs text-muted-foreground">{c.notSet}</p>
             : saved.dest && <p className="break-all text-xs text-muted-foreground">{c.path(saved.dest)}</p>}
           {!readOnly && (
-            <Button type="button" size="sm" disabled={busy || !dirty || missing} onClick={() => void save()}>
+            <Button type="button" size="sm" disabled={busy || missing || (share === '' && saved.share === '')} onClick={() => void save()}>
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{c.save}
             </Button>
           )}
-          {!readOnly && !dirty && !missing && !note && saved.share !== '' && <p className="text-xs text-muted-foreground">{c.unchanged}</p>}
           {note && <p role="status" className="text-sm text-success">{note}</p>}
         </div>
       )}

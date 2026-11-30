@@ -1077,7 +1077,6 @@ export const en: Dict = {
       none: 'First create a folder with the Backup destination option in Shared folders.', link: 'Go to Shared folders',
       notSet: 'The COPY button has no destination set, so it will not copy anything and will light the red LED.',
       path: (d: string) => `Copies are saved to ${d}/<vendor>_<model>_<serial>/<date_time>/ – the NAS adds the stick folder and the dated version itself.`,
-      unchanged: 'The settings are saved. Save becomes available after you change the target or subfolder.',
       loadError: 'Could not load copy settings.', save: 'Save', saved: 'Saved.',
       missing: (n: string) => `Folder ${n} is no longer a backup destination.`,
     },

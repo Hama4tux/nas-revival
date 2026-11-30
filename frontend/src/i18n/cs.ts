@@ -1076,7 +1076,6 @@ export const cs = {
       none: 'Nejdřív v Sdílení vytvořte složku s volbou Cíl záloh.', link: 'Přejít do Sdílení',
       notSet: 'Kopie tlačítkem COPY nemá nastavený cíl, tlačítko nic nezkopíruje a rozsvítí červenou kontrolku.',
       path: (d: string) => `Kopie se ukládají do ${d}/<výrobce>_<model>_<sériové číslo>/<datum_čas>/ – složku flashky a verzi s datem doplní NAS sám.`,
-      unchanged: 'Nastavení je uložené. Uložit jde až po změně cíle nebo podsložky.',
       loadError: 'Nastavení kopírování se nepodařilo načíst.', save: 'Uložit', saved: 'Uloženo.',
       missing: (n: string) => `Složka ${n} už není cíl záloh.`,
     },
