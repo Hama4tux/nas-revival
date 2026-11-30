@@ -145,7 +145,8 @@ main() {
 				continue
 			fi
 			case "$fstype" in
-			vfat | ext2 | ext3 | ext4) ;;
+			vfat | exfat | ext2 | ext3 | ext4) mtype=$fstype ;;
+			ntfs) mtype=ntfs3 ;;
 			*) fail "$part: filesystem $fstype is not supported"; disk_ok=0; continue ;;
 			esac
 			if findmnt -rn -S "$part" >/dev/null; then
@@ -166,7 +167,7 @@ main() {
 			src="$MNT/${part##*/}"
 			mkdir -p "$dir" "$src"
 
-			if ! mount -t "$fstype" -o ro,nosuid,nodev,noexec "$part" "$src"; then
+			if ! mount -t "$mtype" -o ro,nosuid,nodev,noexec "$part" "$src"; then
 				fail "cannot mount $part"
 				disk_ok=0
 				continue
