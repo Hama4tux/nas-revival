@@ -123,6 +123,7 @@ function CopyCard({ readOnly }: { readOnly: boolean }) {
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{c.save}
             </Button>
           )}
+          {!readOnly && !dirty && !missing && !note && saved.share !== '' && <p className="text-xs text-muted-foreground">{c.unchanged}</p>}
           {note && <p role="status" className="text-sm text-success">{note}</p>}
         </div>
       )}
