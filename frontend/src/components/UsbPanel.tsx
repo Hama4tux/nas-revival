@@ -1,9 +1,10 @@
-import { Loader2, Usb } from 'lucide-react';
+import { HardDriveDownload, Loader2, Usb } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ShareList, UsbCopy, UsbDisk, UsbList, UsbPartition } from '../api/types';
 import { tr } from '../i18n';
 import { formatBytes } from '../lib/format';
+import { shortTime } from '../lib/notifications';
 import { canEject, usbFsLine, usbState, usbTitle } from '../lib/usb';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -78,6 +79,26 @@ function CopyCard({ readOnly }: { readOnly: boolean }) {
     return () => { live = false; };
   }, [c.loadError]);
 
+  // Poll the backup state while it runs.
+  const running = saved?.job?.running ?? false;
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      api<UsbCopy>('/storage/usb/copy').then((cp) => setSaved((s) => (s ? { ...s, job: cp.job } : cp))).catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  async function runCopy() {
+    setBusy(true); setErr(null); setFieldErr(null); setNote(null);
+    try {
+      const r = await api<UsbCopy>('/storage/usb/copy/run', { method: 'POST', body: {} });
+      setSaved((s) => (s ? { ...s, job: r.job } : r));
+    } catch (e) {
+      setErr(e instanceof ApiError && e.status === 400 && e.message ? e.message : message(e));
+    } finally { setBusy(false); }
+  }
+
   async function save() {
     setBusy(true); setErr(null); setFieldErr(null); setNote(null);
     try {
@@ -123,6 +144,21 @@ function CopyCard({ readOnly }: { readOnly: boolean }) {
             </Button>
           )}
           {note && <p role="status" className="text-sm text-success">{note}</p>}
+          {saved.share !== '' && (
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+              {!readOnly && (
+                <Button type="button" size="sm" variant="outline" disabled={busy || running} onClick={() => void runCopy()}>
+                  {running ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <HardDriveDownload className="h-4 w-4" aria-hidden />}{c.run}
+                </Button>
+              )}
+              <p role="status" className={`text-sm ${saved.job?.result === 'failed' ? 'text-danger' : 'text-muted-foreground'}`}>
+                {running ? c.running(saved.job?.message)
+                  : saved.job?.result === 'ok' ? c.lastOk(saved.job.at ? shortTime(saved.job.at) : '', saved.job.message)
+                  : saved.job?.result === 'failed' ? c.lastFailed(saved.job.at ? shortTime(saved.job.at) : '', saved.job.message)
+                  : c.never}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </section>

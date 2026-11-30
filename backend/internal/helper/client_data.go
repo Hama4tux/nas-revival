@@ -107,6 +107,13 @@ func (c *Client) UsbCopyGet(ctx context.Context) (UsbCopyInfo, error) {
 	return r, err
 }
 
+// UsbCopyRun starts the COPY backup as if the button was pressed.
+func (c *Client) UsbCopyRun(ctx context.Context) (UsbCopyInfo, error) {
+	var r UsbCopyInfo
+	err := c.Call(ctx, "usb.copy.run", struct{}{}, &r)
+	return r, err
+}
+
 // UsbCopySet sets (or, with an empty share, clears) it.
 func (c *Client) UsbCopySet(ctx context.Context, share, folder string) (UsbCopyInfo, error) {
 	var r UsbCopyInfo

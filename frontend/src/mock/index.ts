@@ -1169,6 +1169,10 @@ let usbDisks = [
 ];
 let usbCopy = { share: '', folder: '', dest: '' };
 function usbRoute(path: string, body: Record<string, unknown>, method = 'POST'): Response | null {
+  if (path === '/storage/usb/copy/run') {
+    if (usbCopy.share === '') return bad('share', 'Nejdřív nastavte cíl záloh a uložte ho.');
+    return json(200, { ...usbCopy, job: { running: false, result: 'ok', at: new Date().toISOString(), message: 'finished: 1 partition(s) copied' } });
+  }
   if (path === '/storage/usb/copy') {
     if (method === 'PUT') {
       const share = String(body.share ?? ''), folder = String(body.folder ?? '');

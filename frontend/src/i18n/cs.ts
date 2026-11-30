@@ -1078,6 +1078,11 @@ export const cs = {
       path: (d: string) => `Kopie se ukládají do ${d}/<výrobce>_<model>_<sériové číslo>/<datum_čas>/ – složku flashky a verzi s datem doplní NAS sám.`,
       loadError: 'Nastavení kopírování se nepodařilo načíst.', save: 'Uložit', saved: 'Uloženo.',
       missing: (n: string) => `Složka ${n} už není cíl záloh.`,
+      run: 'Zálohovat teď',
+      running: (m?: string) => `Záloha běží…${m ? ` (${m})` : ''}`,
+      lastOk: (at: string, m?: string) => `Poslední záloha ${at} proběhla v pořádku.${m ? ` ${m}` : ''}`,
+      lastFailed: (at: string, m?: string) => `Poslední záloha ${at} selhala${m ? `: ${m}` : '.'}`,
+      never: 'Od startu NASu záloha neběžela. Vložte USB disk a stiskněte COPY na NASu nebo Zálohovat teď.',
     },
   },
   files: {

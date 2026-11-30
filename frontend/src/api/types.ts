@@ -464,7 +464,8 @@ export interface UsbPartition {
 export interface UsbDisk { id: string; name: string; model: string; vendor: string; sizeBytes: number; partitions: UsbPartition[] }
 export interface UsbList { disks: UsbDisk[] }
 /** GET/PUT /storage/usb/copy: destination of the COPY button (share = "" means not set). */
-export interface UsbCopy { share: string; folder: string; dest: string }
+export interface UsbCopyJob { running: boolean; result: '' | 'ok' | 'failed'; at?: string; message?: string }
+export interface UsbCopy { share: string; folder: string; dest: string; job?: UsbCopyJob }
 
 /* Security Center (W5.1) */
 export type FindingStatus = 'crit' | 'warn' | 'info' | 'ok' | 'unknown';

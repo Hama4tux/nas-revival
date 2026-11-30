@@ -316,12 +316,15 @@ func (d *Dispatcher) handleUsb(ctx context.Context, req request, user string) (a
 		return nil, err
 	}
 	switch req.Op {
-	case "usb.copy.get", "usb.copy.set":
+	case "usb.copy.get", "usb.copy.set", "usb.copy.run":
 		if d.Usb.Copy == nil {
 			return nil, invalid("", "Neznámá operace.")
 		}
-		if req.Op == "usb.copy.get" {
-			return d.Usb.Copy.Get(ctx)
+		switch req.Op {
+		case "usb.copy.get":
+			return d.Usb.CopyInfo(ctx)
+		case "usb.copy.run":
+			return d.Usb.CopyRun(ctx, user)
 		}
 		return d.Usb.Copy.Set(ctx, a.Share, a.Folder, user)
 	case "usb.list":

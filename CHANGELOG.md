@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-30
+- Úložiště → USB disky → Kopie tlačítkem COPY: nové tlačítko **Zálohovat teď** spustí stejnou zálohu jako tlačítko COPY na NASu (jen správce, zapíše se do auditu). Pod ním je stav poslední zálohy od startu NASu – běží (stránka se sama obnovuje), proběhla v pořádku nebo selhala s důvodem z výpisu zálohy. API `POST /storage/usb/copy/run`, `GET /storage/usb/copy` vrací `job`. Nasazeno na NAS (webová služba i helper), ověřeno testy a buildem; v prohlížeči nezkontrolováno.
 - Opraveno: tlačítko COPY odmítalo flashky s exFAT (a NTFS) chybou „filesystem exfat is not supported“ a jen rozsvítilo červenou, i když nové jádro 6.12.119-nr1 oba systémy umí. Skript `nsa310-copy` teď připojí exFAT i NTFS (přes ntfs3), pořád jen pro čtení. Nasazeno na NAS; testy skriptů prošly, kopírování z exFAT flashky ověří vlastník dalším stiskem COPY.
 - Úložiště → USB disky → Kopie tlačítkem COPY: pod volbou cíle je celá výsledná cesta `…/usb-backups/<výrobce>_<model>_<sériové číslo>/<datum_čas>/`, aby bylo vidět, že složku pro každou flashku doplní NAS sám; tlačítko Uložit je vždy aktivní (dřív bylo bez změny šedé), takže jde uložené nastavení znovu potvrdit. Nasazeno na NAS, ověřeno testy a buildem; v prohlížeči nezkontrolováno.
 

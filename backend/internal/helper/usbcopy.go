@@ -20,6 +20,8 @@ type UsbCopyInfo struct {
 	Share  string `json:"share"`
 	Folder string `json:"folder"`
 	Dest   string `json:"dest"`
+	// Job is the state of the last backup (usb.copy.get and usb.copy.run).
+	Job *UsbCopyJob `json:"job,omitempty"`
 }
 
 // UsbCopyManager owns the destination of the COPY button (usbcopy.json and

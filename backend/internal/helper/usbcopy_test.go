@@ -104,3 +104,69 @@ func TestUsbCopyOpsThroughDispatcher(t *testing.T) {
 		t.Fatalf("%+v %v", r, err)
 	}
 }
+
+// copyRun fakes systemctl and journalctl for the COPY job.
+type copyRun struct {
+	show  string
+	calls []string
+}
+
+func (c *copyRun) run(_ context.Context, name string, args ...string) ([]byte, error) {
+	c.calls = append(c.calls, name+" "+strings.Join(args, " "))
+	switch {
+	case name == "systemctl" && args[0] == "show":
+		return []byte(c.show), nil
+	case name == "journalctl":
+		return []byte("nsa310-copy: copying /dev/sdb1 (exfat, no label)\nnsa310-copy: ERROR: /dev/sdb1: filesystem exfat is not supported\nnsa310-copy: ERROR: no USB stick to copy\nnsa310-copy: sdb detached\n"), nil
+	}
+	return nil, nil
+}
+
+func TestUsbCopyJobState(t *testing.T) {
+	m, _ := usbCopyFix(t)
+	cases := []struct {
+		show, result, msg, at string
+		running               bool
+	}{
+		{"ActiveState=inactive\nResult=success\nInvocationID=\nExecMainExitTimestamp=\n", "", "", "", false},
+		{"ActiveState=activating\nResult=success\nInvocationID=ab12\nExecMainExitTimestamp=\n", "", "sdb detached", "", true},
+		{"ActiveState=failed\nResult=exit-code\nInvocationID=ab12\nExecMainExitTimestamp=@1764514236\n", "failed", "no USB stick to copy", "2025-11-30T14:50:36Z", false},
+		{"ActiveState=inactive\nResult=success\nInvocationID=ab12\nExecMainExitTimestamp=@1764514236\n", "ok", "sdb detached", "2025-11-30T14:50:36Z", false},
+	}
+	for _, c := range cases {
+		r := &copyRun{show: c.show}
+		u := &UsbManager{Copy: m, Run: r.run}
+		j := u.copyJob(context.Background())
+		if j == nil || j.Running != c.running || j.Result != c.result || j.Message != c.msg || j.At != c.at {
+			t.Errorf("%q: %+v", c.show, j)
+		}
+	}
+}
+
+func TestUsbCopyRun(t *testing.T) {
+	m, _ := usbCopyFix(t)
+	r := &copyRun{show: "ActiveState=inactive\nInvocationID=\n"}
+	u := &UsbManager{Copy: m, Run: r.run}
+	if _, err := u.CopyRun(context.Background(), "admin"); err == nil {
+		t.Fatal("run without a destination must fail")
+	}
+	if _, err := m.Set(context.Background(), "data", "usb-backups", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	i, err := u.CopyRun(context.Background(), "admin")
+	if err != nil || i.Job == nil || !i.Job.Running {
+		t.Fatalf("%+v %v", i, err)
+	}
+	if last := r.calls[len(r.calls)-1]; last != "systemctl start --no-block -- nsa310-copy.service" {
+		t.Errorf("last call %q", last)
+	}
+	r.show, r.calls = "ActiveState=activating\nInvocationID=ab12\n", nil
+	if _, err := u.CopyRun(context.Background(), "admin"); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range r.calls {
+		if strings.HasPrefix(c, "systemctl start") {
+			t.Error("a running job must not be started again")
+		}
+	}
+}

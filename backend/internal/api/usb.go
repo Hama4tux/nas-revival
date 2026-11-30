@@ -16,6 +16,7 @@ type UsbAdmin interface {
 	UsbEject(ctx context.Context, diskID string) (helper.UsbList, error)
 	UsbCopyGet(ctx context.Context) (helper.UsbCopyInfo, error)
 	UsbCopySet(ctx context.Context, share, folder string) (helper.UsbCopyInfo, error)
+	UsbCopyRun(ctx context.Context) (helper.UsbCopyInfo, error)
 }
 
 func (s *Server) registerUsb(api *http.ServeMux) {
@@ -23,6 +24,7 @@ func (s *Server) registerUsb(api *http.ServeMux) {
 	api.HandleFunc("GET /api/v1/storage/usb", s.requireSession(s.usbList))
 	api.HandleFunc("GET /api/v1/storage/usb/copy", s.requireSession(s.usbCopyGet))
 	api.HandleFunc("PUT /api/v1/storage/usb/copy", admin(s.usbCopySet))
+	api.HandleFunc("POST /api/v1/storage/usb/copy/run", admin(s.usbCopyRun))
 	api.HandleFunc("POST /api/v1/storage/usb/mount", admin(s.usbMount))
 	api.HandleFunc("POST /api/v1/storage/usb/unmount", admin(s.usbUnmount))
 	api.HandleFunc("POST /api/v1/storage/usb/eject", admin(s.usbEject))
@@ -125,5 +127,17 @@ func (s *Server) usbCopySet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	i, err := s.Usb.UsbCopySet(r.Context(), b.Share, b.Folder)
+	s.usbCopyReply(w, i, err)
+}
+
+// usbCopyRun starts the COPY backup as if the front panel button was pressed.
+func (s *Server) usbCopyRun(w http.ResponseWriter, r *http.Request) {
+	if !s.usbReady(w) {
+		return
+	}
+	i, err := s.Usb.UsbCopyRun(r.Context())
+	if err == nil {
+		auditOK(r, "usb.copy.run", "", "Spuštěna záloha USB disku (COPY)")
+	}
 	s.usbCopyReply(w, i, err)
 }
