@@ -79,7 +79,7 @@ A read-only probe script (since removed) ran once over the stock root Telnet (ow
 | --- | --- | --- |
 | SoC and clock | `Soc: 88F6281 A1 LE`, `Tclk 200000000 and SysClk 400000000`, BogoMIPS 1199 | Kirkwood 88F6281 A1 at ~1.2 GHz, as every NSA310 DT assumes |
 | Fan/temperature | i2c `0-002e name=lm85 driver=lm85`, `hwmon0 name=lm85`, dmesg `lm85 0-002e: Starting monitoring` | **LM85** (matches OpenWrt NSA310b and Linux NSA310a). The ADT7476 initramfs variant is not needed |
-| Other i2c | `0-0051 pcf8563` (RTC), `0-004a i2s_i2c` | Board code declares an RTC at 0x51, the stock kernel did not bind it. Debian 2026-12-01: instantiating it gives `write error`, -ENXIO (no ACK) – the chip is not there or not powered |
+| Other i2c | `0-0051 pcf8563` (RTC), `0-004a i2s_i2c` | Board code declares an RTC at 0x51, the stock kernel did not bind it. Debian 2026-12-01: instantiating it gives `write error`, -ENXIO (no ACK) – the chip is not there or not powered. 2026-12-01 read-only probe (`backend/cmd/i2cprobe`): 0x50 and 0x51 both NAK, LM85 at 0x2e answers |
 | Ethernet | PCI `10ec:8168`, dmesg `RTL8168D/8111D`, stock driver `r8168`, interface `egiga0` | Realtek PCIe as expected by OpenWrt `r8169` |
 | NAND | Samsung 128 MiB 3.3 V 8-bit (ID 0xec/0xf1); 9 cmdline partitions; erase 128 KiB, page 2 KiB, OOB 64 | Same map as the saved `mtdparts`: `kernel_1` starts at 0xC80000 |
 | Kernel cmdline | `console=ttyS0,115200 mtdparts=nand_mtd:... root=/dev/nfs rw init=/init` | Command line the stock U-Boot passes to the kernel |
@@ -90,3 +90,14 @@ A read-only probe script (since removed) ran once over the stock root Telnet (ow
 | Telnet | Port 23 opened ~1.5 min after the network came up, after a cold power-on | Boot hook `telnetd_boot` on md0 confirmed |
 
 The SoC, the fan chip and the Ethernet all match the NSA310b hardware profile (historical note; the project now runs Debian 13, see ROADMAP).
+
+## Power-on paths — 2026-12-01
+
+The stock firmware (rootfs1 sysdisk, `zyshd`, `rtcAccess`, `rcS2`) has two power-on features:
+Wake-on-LAN runs `ethtool -s egiga0 wol g` and writes register 0x6 of an i2c device at 0x50
+(error text "WOL: Error, i2c failed"; the same binary also contains "Wol not support"), and the
+power-on schedule uses `rtcAccess` to set an alarm in the RTC at 0x51 and clears its alarm flag at boot.
+On this board neither 0x50 nor 0x51 answers (the stock kernel left `0-0051` unbound too), and after
+`systemctl poweroff` the Ethernet link LED on the switch goes dark, so the NIC has no standby power.
+Conclusion: this NSA310 has no software-reachable power-on path; the shared firmware code most likely
+serves other models (NSA320/NSA325). Power-on only with the button.
