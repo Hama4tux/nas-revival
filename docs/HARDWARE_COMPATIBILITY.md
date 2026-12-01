@@ -22,9 +22,9 @@ Running Debian 13.8 armel, kernel 6.12.119, DT `kirkwood-nsa310a` (checked 2026-
 | Temperature | LM85 on i2c 0x2e, 3 channels | verified | none of them is the disk; disk temp via SMART |
 | Fan | LM85 `fan1` tach + `pwm1` | verified | automatic zone mode (`pwm1_auto_channels`=123) set by `nsa310-fan`; fan2–4 unused |
 | LEDs | 9 board LEDs: sys/hdd/esata/copy (green+red), usb (green) + 3 LAN | verified | per-SATA-port triggers missing in 6.12 |
-| Buttons | COPY (evdev), RESET, POWER | COPY verified; RESET/POWER observed | power button = gpio-poweroff path not tested from UI |
+| Buttons | COPY (evdev), RESET, POWER | COPY verified; RESET/POWER observed | `systemctl poweroff` fully powers the board off (gpio-poweroff, 2026-12-01); power-on only with the button |
 | RTC | SoC RTC `rtc-mv` (rtc0); PCF8563 at i2c 0x51 does not answer | verified 2026-12-01 | no alarm-based power-on: the PCF8563 NAKs (likely not populated), `rtc-mv` has no wake output |
-| Wake-on-LAN | RTL8111D | unknown | only remaining power-on path; test `scripts/debian/wol-test.sh` (ethtool on the NAS) |
+| Wake-on-LAN | RTL8111D | verified 2026-12-01: does not wake | NIC offers magic packet (`g`), but after poweroff the board is fully off and the packet does not power it on |
 | Power after outage | — | observed: stays off | not configurable known; recovery plan covers it |
 | Disk standby | ATA standby via hdparm | unknown on this disk | `hdparm` not installed yet; system shares disk (see below) |
 | SMART | ATA SMART via smartctl | verified | self-test long running/scheduled 2026-11-25 |
@@ -37,7 +37,7 @@ Running Debian 13.8 armel, kernel 6.12.119, DT `kirkwood-nsa310a` (checked 2026-
 - **Single disk for system, swap, logs and data:** idle writes ~0.2 MiB per 30 s (measured) keep
   the disk active. Disk spin-down needs ADR 0007 (journal/commit changes or root on USB).
 - **SSHD head parking:** SMART attribute 193 (load cycles) 35 003 at 6 866 h – APM setting matters.
-- **No automatic power-on after power loss**: scheduled power-on and UPS restart are not offered.
+- **No automatic power-on at all**: not after power loss, not by RTC alarm, not by Wake-on-LAN (2026-12-01). Once shut down, the NAS needs the power button; scheduled power-on and UPS restart are not offered.
 - **Debian 13 is the last armel release** and has no Kirkwood kernel: the kernel is ours to maintain
   (6.12 LTS). Plan for the end of trixie security support.
 

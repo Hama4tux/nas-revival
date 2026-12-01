@@ -147,10 +147,10 @@ M = noticeable while used (subprocess, parsing, short spikes) · H = sustained c
 | HW-04 | Hardware | LED settings, night mode, critical error indication | P2 | Tested (W3.4, e2e on NAS: night mode, red system LED blinks while health is critical) | LEDs | led class | L | — | night mode keeps red fault LED | HAL-10 |
 | HW-05 | Hardware | Scheduled shutdown / reboot | P1 | Tested (W3.5, e2e on NAS without a real restart; task types `reboot`/`shutdown`, non-persistent timers, not within 15 min of boot, preflight wait 1 h then skipped, no run now) | — | timers | L | — | preflight applies | CORE-13, TASK-01 |
 | HW-06 | Hardware | Scheduled power-on (RTC alarm) | P2 | Unsupported by hardware (2026-12-01: the PCF8563 at i2c 0x51 does not answer – probe NAK/-ENXIO, as under the stock kernel; the SoC RTC `rtc-mv` has no wake output) | — | rtc | L | — | power-on goes through HW-07 instead | HAL-10 |
-| HW-07 | Hardware | Wake-on-LAN | P2 | Blocked | RTL8111D WoL + PSU standby | ethtool | L | — | blocked until verified on board (`scripts/debian/wol-test.sh`, needs ethtool and owner at the NAS) | HAL-10 |
+| HW-07 | Hardware | Wake-on-LAN | P2 | Unsupported by hardware (tested 2026-12-01 with `scripts/debian/wol-test.sh`: NIC offers `pumbg`, WoL `g` set, after `systemctl poweroff` the board is fully off and broadcast magic packets did not wake it within 6 min) | RTL8111D | ethtool | L | — | no power-on path from soft-off | HAL-10 |
 | HW-08 | Hardware | Power-loss behavior (auto power-on) | P2 | Unsupported by hardware | — | — | L | — | NAS stays off after power loss (observed 2026-11-18) | — |
 | HW-09 | Hardware | UPS (NUT) | P3 | Not started | USB UPS | nut | M | — | shutdown at configurable battery level | SVC-10 |
-| HW-10 | Hardware | Backup power window: NAS woken by WoL from an always-on host before the first backup, shut down after the last one | P1 | Planned (owner request 2026-12-01) | HW-07 | systemd .link WakeOnLan, timers | L | NAS off while someone uses it | shutdown only through the power preflight; not when the window was started by hand | HW-05, HW-07, TASK-01 |
+| HW-10 | Hardware | Backup power window: NAS woken before the first backup, shut down after the last one | P1 | Unsupported by hardware (2026-12-01: neither RTC alarm HW-06 nor Wake-on-LAN HW-07 can power the NAS on) | — | — | L | — | outside backups use disk standby (PWR-*) instead | HW-05, HW-06, HW-07 |
 
 ### Data management (M4)
 

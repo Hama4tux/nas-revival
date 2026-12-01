@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-01
+- Test probuzení po síti (Wake-on-LAN): NAS se po vypnutí sám nezapne. Vypnutí funguje a NAS opravdu odpojí napájení. Síťová karta probouzení podporuje a bylo zapnuté, ale probouzecí paket NAS do 6 minut nezapnul. Vypnutý NAS jde tedy zapnout jen tlačítkem. Vypínání po zálohách a zapínání před nimi (HW-10) proto nebude; mimo zálohy šetří energii uspání disku. Opravena chyba testovacího skriptu `wol-test.sh`: příkazy ssh spotřebovaly potvrzení ze vstupu.
 - Zapínání NASu podle plánu přes hodiny (RTC) není možné: hodiny PCF8563, které deska ohlašuje na sběrnici i2c (adresa 0x51), neodpovídají (pravděpodobně na desce nejsou osazené). Hodiny v procesoru, které systém používá, umí jen držet čas a vypnutý NAS zapnout nedokážou. Jediná zbývající cesta k automatickému zapnutí je Wake-on-LAN (zapnutí po síti). Ten zatím ověřený není a vyzkoušet ho jde jednorázově skriptem `scripts/debian/wol-test.sh`. Ten NAS vypne a zkusí ho probudit; potřebuje na NASu balíček ethtool a vlastníka u NASu. Balíček ethtool je na NASu nainstalovaný a je i v sestavení systému (`build-rootfs.sh`); síťová karta probouzecí paket podporuje. Plánované vypínání po zálohách a zapínání před nimi (HW-10) je naplánované a přijde na řadu, až test ukáže, že Wake-on-LAN funguje.
 
 ## 2026-11-30

@@ -60,7 +60,7 @@ matrix.
   NET-10..11, Proxmox backup target (NFS-01 + BKP-12) because the owner needs it. Gate: Windows,
   macOS and Linux clients read/write with correct per-user permissions; SMB throughput measured with
   and without the dashboard open.
-- **M3:** MON-02..06, TASK-01..03, HW-01..05, HW-10 (backup power window, after the HW-07 WoL test), DIAG-02. Gate: 7-day run without RSS growth; disk
+- **M3:** MON-02..06, TASK-01..03, HW-01..05, DIAG-02 (HW-10 backup power window dropped: no power-on path, 2026-12-01). Gate: 7-day run without RSS growth; disk
   sleeps when idle (if ADR 0007 allows).
 - **M4:** FS-01..04, STOR-USB-01..03, BKP-01, BKP-10..11, DR-01, NOTIF-01. Gate: 2 GiB upload with
   flat RSS; backup to USB with unplug during transfer.

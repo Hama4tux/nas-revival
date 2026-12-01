@@ -12,7 +12,7 @@ NAS="${NAS:-nsa310}"
 WAIT_OFF="${WAIT_OFF:-90}"   # seconds after ssh stops answering before the packet is sent
 WAIT_ON="${WAIT_ON:-300}"    # seconds to wait for the NAS to come back
 
-nas() { ssh -o ConnectTimeout=5 -o BatchMode=yes "$NAS" "$@"; }
+nas() { ssh -n -o ConnectTimeout=5 -o BatchMode=yes "$NAS" "$@"; }   # -n: do not eat the confirmation on stdin
 
 ifc="$(nas "ip -o route show default | awk '{print \$5; exit}'")"
 nas "command -v ethtool >/dev/null" || { echo "ethtool missing on the NAS (apt install ethtool, owner consent)" >&2; exit 1; }
