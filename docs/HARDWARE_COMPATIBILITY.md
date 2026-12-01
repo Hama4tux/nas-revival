@@ -23,8 +23,8 @@ Running Debian 13.8 armel, kernel 6.12.119, DT `kirkwood-nsa310a` (checked 2026-
 | Fan | LM85 `fan1` tach + `pwm1` | verified | automatic zone mode (`pwm1_auto_channels`=123) set by `nsa310-fan`; fan2–4 unused |
 | LEDs | 9 board LEDs: sys/hdd/esata/copy (green+red), usb (green) + 3 LAN | verified | per-SATA-port triggers missing in 6.12 |
 | Buttons | COPY (evdev), RESET, POWER | COPY verified; RESET/POWER observed | power button = gpio-poweroff path not tested from UI |
-| RTC | PCF8563 i2c 0x51 | observed | alarm-based power-on: **unknown** (wiring to PSU not known) |
-| Wake-on-LAN | RTL8111D | unknown | needs test with PSU standby rail |
+| RTC | SoC RTC `rtc-mv` (rtc0); PCF8563 at i2c 0x51 does not answer | verified 2026-12-01 | no alarm-based power-on: the PCF8563 NAKs (likely not populated), `rtc-mv` has no wake output |
+| Wake-on-LAN | RTL8111D | unknown | only remaining power-on path; test `scripts/debian/wol-test.sh` (ethtool on the NAS) |
 | Power after outage | — | observed: stays off | not configurable known; recovery plan covers it |
 | Disk standby | ATA standby via hdparm | unknown on this disk | `hdparm` not installed yet; system shares disk (see below) |
 | SMART | ATA SMART via smartctl | verified | self-test long running/scheduled 2026-11-25 |
