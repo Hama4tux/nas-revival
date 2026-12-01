@@ -17,6 +17,9 @@ nas() { ssh -n -o ConnectTimeout=5 -o BatchMode=yes "$NAS" "$@"; }   # -n: do no
 ifc="$(nas "ip -o route show default | awk '{print \$5; exit}'")"
 nas "command -v ethtool >/dev/null" || { echo "ethtool missing on the NAS (apt install ethtool, owner consent)" >&2; exit 1; }
 mac="$(nas cat "/sys/class/net/$ifc/address")"
+# r8169 restores the NIC's permanent address on shutdown (rtl_shutdown), and on the NSA310 that one
+# is unprogrammed (00:00:00:00:00:30), not the address the system sets: wake both.
+perm="$(nas "ethtool -P $ifc | awk '{print \$NF}'")"
 nas_ip="$(nas "ip -o -4 addr show dev $ifc | awk '{print \$4; exit}'")"
 nas_ip="${nas_ip%/*}"
 bcast="$(ip -o -4 route get "$nas_ip" | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1); exit}}')"
@@ -40,15 +43,16 @@ for _ in $(seq 60); do nas true 2>/dev/null || break; sleep 5; done
 echo "NAS is down; waiting ${WAIT_OFF}s so it is really off (check: LEDs off, link LED on the switch?)"
 sleep "$WAIT_OFF"
 
-python3 - "$mac" "$bcast" <<'EOF'
+python3 - "$bcast" "$mac" "$perm" <<'EOF'
 import socket, sys
-mac = bytes.fromhex(sys.argv[1].replace(":", ""))
-pkt = b"\xff" * 6 + mac * 16
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-for port in (9, 7):
-    s.sendto(pkt, (sys.argv[2], port))
-print("magic packet sent to", sys.argv[2])
+for m in dict.fromkeys(sys.argv[2:]):
+    pkt = b"\xff" * 6 + bytes.fromhex(m.replace(":", "")) * 16
+    for dst in (sys.argv[1], "255.255.255.255"):
+        for port in (9, 7):
+            s.sendto(pkt, (dst, port))
+print("magic packets sent (%d addresses) to %s" % (len(dict.fromkeys(sys.argv[2:])), sys.argv[1]))
 EOF
 
 end=$((SECONDS + WAIT_ON))
