@@ -28,7 +28,7 @@ HERE="$(cd "$(dirname "$0")/../../deploy/debian" && pwd)"
 
 PKGS=systemd-sysv,systemd-resolved,systemd-timesyncd,udev,dbus,kmod,locales,ca-certificates,curl,\
 openssh-server,openssh-sftp-server,firmware-realtek,smartmontools,hdparm,gdisk,mtd-utils,u-boot-tools,\
-rsync,cron,logrotate,bash-completion,whiptail,iproute2,ifupdown,less,nano
+rsync,cron,logrotate,bash-completion,whiptail,iproute2,ifupdown,less,nano,ethtool
 
 export HOST KEY MODS HERE NAS_MAC="${NAS_MAC:-}" ROOT_PW_HASH="${ROOT_PW_HASH:-}"
 # mmdebstrap's unshare mode runs apt and the hooks as a mapped uid that cannot enter private (0700)
