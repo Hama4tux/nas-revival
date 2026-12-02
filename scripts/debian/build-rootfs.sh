@@ -56,7 +56,8 @@ tmpfs	/tmp	tmpfs	defaults,size=64M	0	0
 EOF
 mkdir -p "$1/srv/data" "$1/boot"' \
   --customize-hook='set -e; mkdir -p "$1/etc/systemd/network"; printf "[Match]\nName=e*\n\n[Network]\nDHCP=yes\n" > "$1/etc/systemd/network/20-wired.network"
-if [ -n "$NAS_MAC" ]; then printf "# Factory MAC from the ZyXEL U-Boot environment; the kernel gets none from the bootloader.\n[Match]\nPath=platform-mbus@f1000000:pcie@82000000-pci-0000:01:00.0\n[Link]\nMACAddress=%s\nNamePolicy=kernel database onboard slot path\n" "$NAS_MAC" > "$1/etc/systemd/network/10-nsa310-mac.link"; fi' \
+mac=""; if [ -n "$NAS_MAC" ]; then mac="MACAddress=$NAS_MAC\n"; fi
+printf "# NSA310 NIC: factory MAC from the ZyXEL U-Boot environment (the kernel gets none from the bootloader)\n# and Wake-on-LAN by magic packet. On shutdown r8169 restores the unprogrammed permanent address\n# 00:00:00:00:00:30, so the waking host must send the packet to that address (HW-07).\n[Match]\nPath=platform-mbus@f1000000:pcie@82000000-pci-0000:01:00.0\n[Link]\n${mac}WakeOnLan=magic\nNamePolicy=kernel database onboard slot path\n" > "$1/etc/systemd/network/10-nsa310-mac.link"' \
   --customize-hook='set -e; ln -sf ../run/systemd/resolve/stub-resolv.conf "$1/etc/resolv.conf"' \
   --customize-hook='set -e; install -d -m 0700 "$1/root/.ssh"; install -m 0600 "$KEY" "$1/root/.ssh/authorized_keys"
 printf "PermitRootLogin prohibit-password\nPasswordAuthentication no\n" > "$1/etc/ssh/sshd_config.d/50-nas-revival.conf"

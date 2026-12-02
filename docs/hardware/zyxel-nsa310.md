@@ -91,13 +91,15 @@ A read-only probe script (since removed) ran once over the stock root Telnet (ow
 
 The SoC, the fan chip and the Ethernet all match the NSA310b hardware profile (historical note; the project now runs Debian 13, see ROADMAP).
 
-## Power-on paths — 2026-12-01
+## Power-on paths — 2026-12-01/02
 
 The stock firmware (rootfs1 sysdisk, `zyshd`, `rtcAccess`, `rcS2`) has two power-on features:
-Wake-on-LAN runs `ethtool -s egiga0 wol g` and writes register 0x6 of an i2c device at 0x50
-(error text "WOL: Error, i2c failed"; the same binary also contains "Wol not support"), and the
-power-on schedule uses `rtcAccess` to set an alarm in the RTC at 0x51 and clears its alarm flag at boot.
-On this board neither 0x50 nor 0x51 answers (the stock kernel left `0-0051` unbound too), and after
-`systemctl poweroff` the Ethernet link LED on the switch goes dark, so the NIC has no standby power.
-Conclusion: this NSA310 has no software-reachable power-on path; the shared firmware code most likely
-serves other models (NSA320/NSA325). Power-on only with the button.
+Wake-on-LAN runs `ethtool -s egiga0 wol g` and writes register 0x6 of an i2c device at 0x50, and
+the power-on schedule uses `rtcAccess` to set an alarm in the RTC at 0x51. On this board neither
+0x50 nor 0x51 answers (the stock kernel left `0-0051` unbound too), so there is no RTC power-on.
+
+Wake-on-LAN works without the 0x50 device (verified 2026-12-02): the first test failed only because
+r8169 restores the NIC's permanent address on shutdown (`rtl_shutdown`), and on the NSA310 that is
+the unprogrammed `00:00:00:00:00:30`, not the factory MAC the system sets from the U-Boot
+environment. A magic packet for `00:00:00:00:00:30` powered the board on in 54 s. With WoL armed the
+link drops to 10 Mbit/s while off, which some switch LEDs do not show.

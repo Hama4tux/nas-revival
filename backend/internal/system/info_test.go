@@ -49,7 +49,7 @@ func TestCapabilitiesOfNSA310(t *testing.T) {
 	for _, s := range c.Capabilities {
 		got[s.ID] = s.Status
 	}
-	if got[CapFanControl] != Verified || got[CapAutoPowerOn] != Unsupported || got[CapWakeOnLAN] != Unverified {
+	if got[CapFanControl] != Verified || got[CapAutoPowerOn] != Unsupported || got[CapWakeOnLAN] != Verified || got[CapRTCWake] != Unsupported {
 		t.Fatalf("caps: %v", got)
 	}
 	if len(c.Capabilities) != 12 {

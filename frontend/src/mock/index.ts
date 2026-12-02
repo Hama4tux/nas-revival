@@ -214,8 +214,8 @@ function settings(path: string, method: string, body: unknown): Response | null 
   }
   if (path === '/system/capabilities' && method === 'GET') {
     const caps: [string, string][] = [['temperatures', 'verified'], ['fanSpeed', 'verified'], ['fanControl', 'verified'], ['leds', 'verified'],
-      ['copyButton', 'verified'], ['smart', 'verified'], ['diskStandby', 'unverified'], ['kernelSlots', 'verified'], ['rtcWake', 'unverified'],
-      ['wakeOnLan', 'unverified'], ['autoPowerOn', 'unsupported'], ['raid', 'unsupported']];
+      ['copyButton', 'verified'], ['smart', 'verified'], ['diskStandby', 'unverified'], ['kernelSlots', 'verified'], ['rtcWake', 'unsupported'],
+      ['wakeOnLan', 'verified'], ['autoPowerOn', 'unsupported'], ['raid', 'unsupported']];
     return json(200, { profileId: 'zyxel-nsa310', profileName: 'ZyXEL NSA310', sataBays: 1, usbPorts: 2,
       capabilities: caps.map(([id, status]) => ({ id, status })) });
   }
