@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-02
+- Okno záloh (HW-10) bez nového kódu: NAS se v noci probudí po síti z jiného, stále zapnutého serveru a po zálohách ho vypne běžná plánovaná úloha „Vypnutí“. Ta počká až hodinu, když ještě běží záloha nebo test SMART; jinak se ten den vynechá a NAS zůstane zapnutý. Na NASu vlastníka: buzení v 00:45, krátký test SMART v neděli v 01:00, dlouhý test (asi 4,6 h) 1. den v měsíci v 01:00, zálohy v 05:00 a 05:30, vypnutí v 06:00. Celý cyklus ještě neproběhl.
 - Zapnutí po síti (Wake-on-LAN) funguje: NAS se po vypnutí probudil 54 s po probouzecím paketu. První test nevyšel kvůli MAC adrese: ovladač síťové karty při vypnutí vrátí kartě nevyplněnou adresu z výroby `00:00:00:00:00:30` a paket musí jít na ni, ne na MAC, kterou NAS používá za běhu. Zapnuté probouzení se teď nastaví při každém startu (`WakeOnLan=magic` v nastavení síťové karty, na NASu i v sestavení systému). Testovací skript `wol-test.sh` posílá paket na obě adresy. Přehled hardwaru ukazuje Wake-on-LAN jako ověřené a zapnutí podle hodin jako nepodporované. Tím se znovu otevírá vypínání NASu po zálohách a jeho buzení před nimi (HW-10).
 
 ## 2026-12-01
