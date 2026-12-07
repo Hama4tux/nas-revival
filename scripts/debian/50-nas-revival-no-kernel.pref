@@ -1,0 +1,6 @@
+# NAS Revival: the kernel (NAND slots A/B) and its modules are managed by update-kernel.sh, not by apt.
+# A Debian kernel or flash-kernel would write /boot and boot scripts the NSA310 does not use; never install them,
+# not even as a dependency.
+Package: linux-image-* linux-headers-* flash-kernel
+Pin: release *
+Pin-Priority: -1

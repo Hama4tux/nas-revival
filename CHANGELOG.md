@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-07
+- Běžné aktualizace Debianu (`apt update && apt upgrade`) jsou na NASu bezpečné: jádro a jeho moduly nespravuje apt, ale `update-kernel.sh` (sloty A/B v NAND). Nový soubor `/etc/apt/preferences.d/50-nas-revival-no-kernel` navíc zakáže instalaci debianího jádra (`linux-image-*`, `linux-headers-*`) a `flash-kernel`, ani jako závislost jiného balíčku. Ty by zapisovaly do `/boot` a bootovacích skriptů, které NSA310 nepoužívá. Pravidlo je v sestavení systému (`build-rootfs.sh`) a je nastavené i na NASu vlastníka; ověřeno, že apt teď pro tyto balíčky nenabízí žádnou verzi.
+
 ## 2026-12-02
 - Okno záloh (HW-10) bez nového kódu: NAS se v noci probudí po síti z jiného, stále zapnutého serveru a po zálohách ho vypne běžná plánovaná úloha „Vypnutí“. Ta počká až hodinu, když ještě běží záloha nebo test SMART; jinak se ten den vynechá a NAS zůstane zapnutý. Na NASu vlastníka: buzení v 00:45, krátký test SMART v neděli v 01:00, dlouhý test (asi 4,6 h) 1. den v měsíci v 01:00, zálohy v 05:00 a 05:30, vypnutí v 06:00. Celý cyklus ještě neproběhl.
 - Zapnutí po síti (Wake-on-LAN) funguje: NAS se po vypnutí probudil 54 s po probouzecím paketu. První test nevyšel kvůli MAC adrese: ovladač síťové karty při vypnutí vrátí kartě nevyplněnou adresu z výroby `00:00:00:00:00:30` a paket musí jít na ni, ne na MAC, kterou NAS používá za běhu. Zapnuté probouzení se teď nastaví při každém startu (`WakeOnLan=magic` v nastavení síťové karty, na NASu i v sestavení systému). Testovací skript `wol-test.sh` posílá paket na obě adresy. Přehled hardwaru ukazuje Wake-on-LAN jako ověřené a zapnutí podle hodin jako nepodporované. Tím se znovu otevírá vypínání NASu po zálohách a jeho buzení před nimi (HW-10).

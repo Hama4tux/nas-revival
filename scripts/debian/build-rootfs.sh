@@ -70,7 +70,8 @@ install -m 0644 "$HERE/50-nas-revival-resolved.conf" "$1/etc/systemd/resolved.co
 install -m 0644 "$HERE/50-nas-revival-journald.conf" "$1/etc/systemd/journald.conf.d/50-nas-revival.conf"
 systemctl --root="$1" enable systemd-networkd systemd-resolved systemd-timesyncd ssh nsa310-fan nsa310-leds
 rm -f "$1"/etc/ssh/ssh_host_*_key*   # regenerated on first boot (sshd-keygen), never shared between images' \
-  --customize-hook='set -e; printf "Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\n" > "$1/etc/apt/sources.list.d/debian.sources"; rm -f "$1/etc/apt/sources.list"' \
+  --customize-hook='set -e; printf "Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main non-free-firmware\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main non-free-firmware\n" > "$1/etc/apt/sources.list.d/debian.sources"; rm -f "$1/etc/apt/sources.list"
+install -m 0644 "$HERE/50-nas-revival-no-kernel.pref" "$1/etc/apt/preferences.d/50-nas-revival-no-kernel"' \
   trixie "$OUT" http://deb.debian.org/debian
 sha256sum "$OUT" > "$OUT.sha256"
 ls -lh "$OUT"
