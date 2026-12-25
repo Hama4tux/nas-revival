@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Bezpečnost: sestavení vyžaduje Go 1.27.5, které opravuje čtyři zranitelnosti standardní knihovny (HTTP a JSON) hlášené bezpečnostní kontrolou na GitHubu. Verze nasazená na NASu už je s Go 1.27.5 sestavená
 - Bezpečnost: webová služba už nemá přímý přístup k diskům ani k paměti NAND. Údaje SMART a stav napájení disků za ni čte helper dvěma pevně danými operacemi jen pro čtení, spící disk se tím nebudí. Stránky Úložiště, Přehled a Hardware fungují stejně. `scripts/webui/deploy.sh` nově nasazuje i soubory obou služeb a restartuje web i helper; když web nenaběhne, vrátí předchozí verzi. Nasazeno na NAS a ověřeno: web nevidí žádný disk a SMART se čte přes helper; stránky v prohlížeči nezkontrolované
 - Bezpečnost: omezení počtu pokusů o přihlášení počítá pokus už před ověřením hesla, takže platí i pro souběžné požadavky. Nově platí i limit 20 chybných pokusů za 5 minut na jeden účet ze všech zařízení dohromady; zařízení, ze kterého se účet už přihlásil, tím zablokovat nejde. Když se ověřuje příliš mnoho přihlášení najednou, NAS odpoví „zkuste to za chvíli“ místo hromadění požadavků. Nasazeno na NAS a ověřeno testy i souběžnými pokusy přímo na NASu
 
