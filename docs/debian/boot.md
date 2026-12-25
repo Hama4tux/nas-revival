@@ -93,6 +93,21 @@ Since 2026-12-25 the build checks the PGP signature of the source (`scripts/debi
 turns on kernel hardening, memory cgroups and cgroup BPF; `MemoryMax=` and `DevicePolicy=` of the services had no
 effect before. `/etc/sysctl.d/60-nas-revival-hardening.conf` (from `deploy/debian/`) disables io_uring.
 
+## Trial boot of a new kernel without the console (scripts/debian/trial-kernel.sh)
+
+Prepared 2026-12-25, not used on the NAS yet. The running kernel in slot A stays untouched; the new one goes to
+slot B and `bootcmd` is changed from Linux (`uboot-env.pl`, mtd1 backed up to `/root/uboot-env-backup` first and
+read back after) so that it is tried once:
+
+```
+bootcmd = setenv bootcmd run bootdeb; saveenv; setenv bootargs $(debargs) panic=15; run slotB; run bootdeb
+```
+
+U-Boot saves the normal `bootcmd` before it starts the trial kernel: a panic reboots to slot A after 15 s, a hang
+needs only a power cycle. Steps: `trial-kernel.sh --check <uImage> <modules>`, `arm`, reboot, check the system,
+then `promote` (new kernel to A, old one to B). `disarm` cancels an armed trial. Remaining risk: a damaged
+environment (bad CRC) should start the stock firmware; that path is not tested.
+
 ## Installing kernel modules
 
 `/lib` is a symlink to `usr/lib` on Debian 13. The modules tarball of `build-kernel.sh` starts with

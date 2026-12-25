@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Zkušební start nového jádra na jeden pokus bez sériové konzole: `scripts/debian/trial-kernel.sh` a `uboot-env.pl` (nové jádro do slotu B, slot A zůstává, po zaseknutí stačí vypnout a zapnout). Na NASu zatím jen kontrola bez zápisu.
 - Bezpečnost: připraveno jádro 6.12.123 s ochranou paměti jádra, SYN cookies, moduly Yama a Landlock a s fungujícími limity paměti a zařízení u služeb (dosud je jádro ignorovalo). Sestavení ověřuje i podpis PGP zdrojáků. Ověřeno startem celého Debianu v emulátoru s procesorem ARMv5 (ne s přesným čipem NASu). Na NAS zatím nenahrané, zápis do NAND čeká na souhlas vlastníka
 - Bezpečnostní poradce nově hlídá stáří jádra a upozorní, když je starší než 45 dní (Debian ho neaktualizuje)
 - Bezpečnost: záloha klíčů z pracovní stanice se na NAS ukládá jen zašifrovaná. Počítač každý den v 5:10 připraví archiv zamčený veřejným klíčem (age) a NAS si v 5:30 stáhne jen ten; na původní soubory ani na odemykací klíč nevidí. Beze změny v klíčích se nový archiv nevytváří. Starší nešifrované verze zmizí samy po 35 dnech. Ověřeno zálohou a úplnou obnovou z NASu
