@@ -56,4 +56,10 @@ check "non-uImage refused" "$(uimage_len "$work/bad.img"; echo "rc=$?")" "rc=1"
 printf '\x27\x05\x19\x56%08d\x00\x00\x01\x00' 0 > "$work/hdr.img"
 check "uImage length from header" "$(uimage_len "$work/hdr.img")" "320"
 
+hdr() { python3 -I -c 'import struct,sys; sys.stdout.buffer.write(struct.pack(">7I",0x27051956,0,0,int(sys.argv[1],0),0x8000,0x8000,0))' "$1" > "$work/size.img"; }
+hdr 0x5cd024; check "working 6.12.119-nr1 size accepted" "$(uimage_fits "$work/size.img"; echo "rc=$?")" "rc=0"
+hdr 0x5f8000; check "image ending exactly at U-Boot accepted" "$(uimage_fits "$work/size.img"; echo "rc=$?")" "rc=0"
+hdr 0x5f8001; check "one byte more refused" "$(uimage_fits "$work/size.img" 2>/dev/null; echo "rc=$?")" "rc=1"
+hdr 0x639eac; check "6.12.123-nr1 that hung refused" "$(uimage_fits "$work/size.img" 2>/dev/null; echo "rc=$?")" "rc=1"
+
 exit $fail

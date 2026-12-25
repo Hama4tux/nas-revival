@@ -79,6 +79,11 @@ check "promote" "$(rc promote)" 0
 check "promote order: A, then B" "$(tr '\n' ' ' < "$T/log")" "erase a write a erase b write b "
 check "A = new, B = old" "$(same "$SLOT_A" "$T/new/uImage") $(same "$SLOT_B" "$T/a0")" "same same"
 
+reset; check "restore-backup" "$(rc restore_backup; tr '\n' ' ' < "$T/log")" "0
+erase b write b "
+check "backup = A, A and env untouched" "$(same "$SLOT_B" "$T/a0") $(same "$SLOT_A" "$T/a0") $(same "$ENV_DEV" "$T/env0")" "same same same"
+reset; RUNNING=6.12.2-nr1; check "restore-backup refused when A is not running" "$(rc restore_backup; cat "$T/log")" 1
+
 reset; BREAK_ENV=1
 arm 0 "$T/new/uImage" "$T/new/m.tgz" >/dev/null 2>&1; check "bad environment write fails" "$?" 1
 check "original environment restored" "$(same "$ENV_DEV" "$T/env0")" same

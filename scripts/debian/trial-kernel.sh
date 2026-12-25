@@ -6,7 +6,7 @@
 # `promote` (only while the new kernel runs) writes it to slot A, verifies, then puts the old one to slot B.
 # Never reboots. Every command except --check writes NAND and needs the owner's consent.
 # Usage: trial-kernel.sh --check|arm <uImage> <modules-<release>.tar.gz>
-#        trial-kernel.sh disarm|promote
+#        trial-kernel.sh disarm|promote|restore-backup   (restore-backup: copy A to B after a failed trial)
 # Tests: tests/test_trial_kernel.sh (TRIAL_KERNEL_LIB=1 = functions only).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -65,6 +65,7 @@ arm() { # CHECK IMG MODS
   local len rel
   len="$(uimage_len "$2")" && [ "$len" -le "$SLOT_BYTES" ] && [ "$(stat -c %s "$2")" -eq "$len" ] \
     || { echo "$2: not a uImage of the right size" >&2; return 1; }
+  uimage_fits "$2" || return 1
   (cd "$(dirname "$2")" && sha256sum -c --quiet SHA256SUMS) || { echo "SHA256SUMS mismatch" >&2; return 1; }
   rel="$(modules_release "$3" "$WORK/mods.list")" || return 1
   is_release "$2" "$rel" || { echo "uImage does not match modules $rel" >&2; return 1; }
@@ -94,6 +95,15 @@ promote() {
   sync; echo "promoted: slot A = $RUNNING, slot B = $(uimage_name "$WORK/a.img")"
 }
 
+# restore_backup: slot B = copy of the running kernel in slot A (after a failed trial); environment untouched.
+restore_backup() {
+  check_env "$NORMAL" || return 1
+  load_slot "$SLOT_A" "$WORK/a.img" && is_release "$WORK/a.img" "$RUNNING" \
+    || { echo "slot A is not the running kernel $RUNNING" >&2; return 1; }
+  write_slot "$SLOT_B" "$WORK/a.img" || return 1
+  sync; echo "slot B = copy of slot A ($(uimage_name "$WORK/a.img"))"
+}
+
 [ "${TRIAL_KERNEL_LIB:-}" = 1 ] && return 0
 
 [ "$(id -u)" -eq 0 ] || die "run as root"
@@ -106,5 +116,6 @@ case "${1:-} $#" in
   "arm 3") arm 0 "$(realpath "$2")" "$(realpath "$3")" ;;
   "disarm 1") check_env "$TRIAL"; set_bootcmd "$NORMAL"; echo "disarmed" ;;
   "promote 1") promote ;;
-  *) die "usage: $0 --check|arm <uImage> <modules.tar.gz> | disarm | promote" ;;
+  "restore-backup 1") restore_backup ;;
+  *) die "usage: $0 --check|arm <uImage> <modules.tar.gz> | disarm | promote | restore-backup" ;;
 esac

@@ -90,5 +90,7 @@ cd "$OUT"; sha256sum uImage "modules-$KREL.tar.gz" > SHA256SUMS
 ls -l uImage "modules-$KREL.tar.gz"
 # A slot is 10 MiB; refuse an image that would not fit.
 [ "$(stat -c %s uImage)" -le $((10 * 1024 * 1024)) ] || { echo "uImage larger than the 10 MiB NAND slot" >&2; exit 1; }
+# bootm copies it to 0x8000 and must not reach the running U-Boot at 0x600000 (docs/debian/boot.md).
+[ $((0x8000 + $(stat -c %s uImage) - 64)) -le $((0x600000)) ] || { echo "uImage too large: bootm would overwrite U-Boot at 0x600000" >&2; exit 1; }
 echo "$KREL" > "$OUT/kernel.release"
 echo "== kernel $KREL done: $OUT/uImage"

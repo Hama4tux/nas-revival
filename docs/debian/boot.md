@@ -95,7 +95,7 @@ effect before. `/etc/sysctl.d/60-nas-revival-hardening.conf` (from `deploy/debia
 
 ## Trial boot of a new kernel without the console (scripts/debian/trial-kernel.sh)
 
-Prepared 2026-12-25, not used on the NAS yet. The running kernel in slot A stays untouched; the new one goes to
+The running kernel in slot A stays untouched; the new one goes to
 slot B and `bootcmd` is changed from Linux (`uboot-env.pl`, mtd1 backed up to `/root/uboot-env-backup` first and
 read back after) so that it is tried once:
 
@@ -107,6 +107,13 @@ U-Boot saves the normal `bootcmd` before it starts the trial kernel: a panic reb
 needs only a power cycle. Steps: `trial-kernel.sh --check <uImage> <modules>`, `arm`, reboot, check the system,
 then `promote` (new kernel to A, old one to B). `disarm` cancels an armed trial. Remaining risk: a damaged
 environment (bad CRC) should start the stock firmware; that path is not tested.
+`restore-backup` copies A to B again after a failed trial.
+
+First use 2026-12-25 with 6.12.123-nr1: the environment write from Linux worked, the kernel hung with nothing in the
+journal, and a power cycle returned to slot A. Most likely cause: `bootm` copies the image to 0x8000 and this one ended at
+0x641eac, but U-Boot itself runs at 0x600000-0x6cfee0 (6.12.119-nr1 ends at 0x5d5024). **The uImage data must not
+exceed 0x5f8000 bytes**; the build and both update scripts now refuse a larger one. QEMU loads the kernel without U-Boot, so
+it cannot show this.
 
 ## Installing kernel modules
 

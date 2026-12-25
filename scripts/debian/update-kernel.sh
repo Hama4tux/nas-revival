@@ -24,6 +24,15 @@ uimage_len() {
   size="$(od -An -tx1 -j12 -N4 "$1" | tr -d ' \n')"
   echo $((64 + 16#$size))
 }
+# uimage_fits FILE: bootm copies the image to its load address; it must end below 0x600000, where the stock U-Boot
+# itself runs (0x600000-0x6cfee0). 6.12.123-nr1 ended at 0x641eac, overwrote U-Boot and hung (2026-12-25).
+UBOOT_RAM=$((0x600000))
+uimage_fits() {
+  local load size
+  load="$(od -An -tx1 -j16 -N4 "$1" | tr -d ' \n')"; size="$(od -An -tx1 -j12 -N4 "$1" | tr -d ' \n')"
+  [ $((16#$load + 16#$size)) -le "$UBOOT_RAM" ] \
+    || { echo "$1: too large, bootm would overwrite the running U-Boot at 0x600000" >&2; return 1; }
+}
 uimage_name() { dd if="$1" bs=1 skip=32 count=32 status=none | tr -d '\0'; }
 
 # modules_release TARBALL LIST: print the one release the tarball installs; refuse anything that is not a
@@ -85,6 +94,7 @@ trap 'rm -rf "$WORK"' EXIT
 NEW_LEN="$(uimage_len "$IMG")" || die "$IMG is not a uImage"
 [ "$NEW_LEN" -le "$SLOT_BYTES" ] && [ "$(stat -c %s "$IMG")" -eq "$NEW_LEN" ] \
   || die "$IMG: size does not match its header or exceeds the slot"
+uimage_fits "$IMG" || exit 1
 if [ -f "$(dirname "$IMG")/SHA256SUMS" ]; then
   (cd "$(dirname "$IMG")" && sha256sum -c --ignore-missing --quiet SHA256SUMS) || die "SHA256SUMS mismatch"
 fi
