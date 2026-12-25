@@ -3,6 +3,7 @@ package api
 import (
 	"log/slog"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -119,6 +120,11 @@ func (s *Server) securityAdvisor(w http.ResponseWriter, r *http.Request) {
 			in.Updates = &security.Updates{CheckedAt: v.CheckedAt, Security: sec, Other: len(v.Packages) - sec}
 		} else {
 			slog.Warn("advisor: updates", "err", err)
+		}
+	}
+	if b, err := os.ReadFile("/proc/sys/kernel/version"); err == nil {
+		if built, ok := security.KernelBuildTime(string(b)); ok {
+			in.KernelBuilt = &built
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"checkedAt": in.Now.UTC().Format(time.RFC3339),

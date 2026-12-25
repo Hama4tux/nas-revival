@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-25
+- Bezpečnost: připraveno jádro 6.12.123 s ochranou paměti jádra, SYN cookies, moduly Yama a Landlock a s fungujícími limity paměti a zařízení u služeb (dosud je jádro ignorovalo). Sestavení ověřuje i podpis PGP zdrojáků. Ověřeno startem celého Debianu v emulátoru s procesorem ARMv5 (ne s přesným čipem NASu). Na NAS zatím nenahrané, zápis do NAND čeká na souhlas vlastníka
+- Bezpečnostní poradce nově hlídá stáří jádra a upozorní, když je starší než 45 dní (Debian ho neaktualizuje)
 - Bezpečnost: záloha klíčů z pracovní stanice se na NAS ukládá jen zašifrovaná. Počítač každý den v 5:10 připraví archiv zamčený veřejným klíčem (age) a NAS si v 5:30 stáhne jen ten; na původní soubory ani na odemykací klíč nevidí. Beze změny v klíčích se nový archiv nevytváří. Starší nešifrované verze zmizí samy po 35 dnech. Ověřeno zálohou a úplnou obnovou z NASu
 - Bezpečnost: sestavení vyžaduje Go 1.27.5, které opravuje čtyři zranitelnosti standardní knihovny (HTTP a JSON) hlášené bezpečnostní kontrolou na GitHubu. Verze nasazená na NASu už je s Go 1.27.5 sestavená
 - Bezpečnost: webová služba už nemá přímý přístup k diskům ani k paměti NAND. Údaje SMART a stav napájení disků za ni čte helper dvěma pevně danými operacemi jen pro čtení, spící disk se tím nebudí. Stránky Úložiště, Přehled a Hardware fungují stejně. `scripts/webui/deploy.sh` nově nasazuje i soubory obou služeb a restartuje web i helper; když web nenaběhne, vrátí předchozí verzi. Nasazeno na NAS a ověřeno: web nevidí žádný disk a SMART se čte přes helper; stránky v prohlížeči nezkontrolované

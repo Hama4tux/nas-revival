@@ -25,13 +25,14 @@ func cert(notAfter time.Time, self bool) *tlscert.Info {
 
 func TestEvaluateHealthy(t *testing.T) {
 	fs := Evaluate(Input{Now: now,
-		SSH:      &SSH{Running: true, RootLogin: "prohibit-password"},
-		SMB:      &SMB{Enabled: true, MinProtocol: smb.ProtoSMB3},
-		NFS:      &NFS{Enabled: true, Exports: []nfs.Export{{Share: "data", Clients: []nfs.Client{{Host: "192.168.1.0/24"}, {Host: "fd00::5"}}}}},
-		TLS:      cert(now.Add(365*24*time.Hour), false),
-		Accounts: &Accounts{NASAdmins: 1},
-		Firewall: &Firewall{Supported: true, Enabled: true},
-		Updates:  &Updates{CheckedAt: &now},
+		SSH:         &SSH{Running: true, RootLogin: "prohibit-password"},
+		SMB:         &SMB{Enabled: true, MinProtocol: smb.ProtoSMB3},
+		NFS:         &NFS{Enabled: true, Exports: []nfs.Export{{Share: "data", Clients: []nfs.Client{{Host: "192.168.1.0/24"}, {Host: "fd00::5"}}}}},
+		TLS:         cert(now.Add(365*24*time.Hour), false),
+		Accounts:    &Accounts{NASAdmins: 1},
+		Firewall:    &Firewall{Supported: true, Enabled: true},
+		Updates:     &Updates{CheckedAt: &now},
+		KernelBuilt: &now,
 	})
 	for _, x := range fs {
 		if x.Status != StatusOK {
@@ -70,7 +71,7 @@ func TestEvaluateFindings(t *testing.T) {
 		t.Errorf("params: %v %v", m["tls.expiry"].Params, m["nfs.publicClient"].Params)
 	}
 	for _, x := range fs {
-		if x.ID != "login.blocked" && x.Fix == "" {
+		if x.ID != "login.blocked" && x.ID != "kernel.old" && x.Fix == "" {
 			t.Errorf("%s has no fix link", x.ID)
 		}
 	}
@@ -138,5 +139,29 @@ func TestUpdatesChecks(t *testing.T) {
 	m := byID(Evaluate(Input{Now: now, Updates: &Updates{CheckedAt: &old, Security: 1, Other: 4}}))
 	if m["updates.pending"].Params["total"] != "5" || m["updates.pending"].Params["security"] != "1" || m["updates.stale"].Params["days"] != "8" {
 		t.Errorf("params %v %v", m["updates.pending"].Params, m["updates.stale"].Params)
+	}
+}
+
+func TestKernelCheck(t *testing.T) {
+	for v, want := range map[string]string{
+		"#1 PREEMPT Fri Nov 27 14:44:20 CET 2026":   "2026-11-27",
+		"#1 PREEMPT Sat Dec  5 08:00:00 UTC 2026\n": "2026-12-05",
+		"#1 SMP Debian 6.12.1-1 (2026-01-01)":       "",
+		"":                                          "",
+	} {
+		got, ok := KernelBuildTime(v)
+		if ok != (want != "") || (ok && got.Format("2006-01-02") != want) {
+			t.Errorf("%q: %v %v", v, got, ok)
+		}
+	}
+	fresh, old := now.Add(-44*24*time.Hour), now.Add(-46*24*time.Hour)
+	for _, c := range []struct {
+		built        *time.Time
+		status, days string
+	}{{nil, StatusUnknown, ""}, {&fresh, StatusOK, "44"}, {&old, StatusWarn, "46"}} {
+		k := byID(Evaluate(Input{Now: now, KernelBuilt: c.built}))["kernel.old"]
+		if k.Status != c.status || k.Params["days"] != c.days {
+			t.Errorf("%v: %+v", c.built, k)
+		}
 	}
 }

@@ -37,6 +37,11 @@ const (
 // UpdatesStaleAfter: a list of Debian updates older than this is a warning.
 const UpdatesStaleAfter = 7 * 24 * time.Hour
 
+// KernelStaleAfter: a kernel built longer ago is a warning. Debian does not
+// update this kernel (own build in the NAND slots), so nothing else reports it;
+// the LTS branch gets fixes about every week.
+const KernelStaleAfter = 45 * 24 * time.Hour
+
 // CertWarnBefore: a certificate expiring sooner is a warning.
 const CertWarnBefore = 30 * 24 * time.Hour
 
@@ -97,7 +102,8 @@ type Input struct {
 	Accounts       *Accounts
 	Firewall       *Firewall
 	Updates        *Updates
-	BlockedClients int // clients blocked by the login limiter right now
+	KernelBuilt    *time.Time // build time of the running kernel
+	BlockedClients int        // clients blocked by the login limiter right now
 }
 
 // Evaluate runs every check; the result is ordered worst first, then by ID.
@@ -108,6 +114,7 @@ func Evaluate(in Input) []Finding {
 	out = append(out, tlsChecks(in.TLS, in.Now)...)
 	out = append(out, accountCheck(in.Accounts), loginCheck(in.BlockedClients), firewallCheck(in.Firewall))
 	out = append(out, updatesChecks(in.Updates, in.Now)...)
+	out = append(out, kernelCheck(in.KernelBuilt, in.Now))
 	rank := map[string]int{StatusCrit: 0, StatusWarn: 1, StatusInfo: 2, StatusUnknown: 3, StatusOK: 4}
 	sort.SliceStable(out, func(i, j int) bool {
 		if rank[out[i].Status] != rank[out[j].Status] {
@@ -239,6 +246,32 @@ func firewallCheck(fw *Firewall) Finding {
 		return f("firewall.off", StatusWarn, FixSecurity, nil)
 	}
 	return f("firewall.off", StatusOK, FixSecurity, nil)
+}
+
+// KernelBuildTime reads the build time from /proc/sys/kernel/version, e.g.
+// "#1 PREEMPT Fri Nov 27 14:44:20 CET 2026". The zone is ignored: a few hours
+// do not matter here.
+func KernelBuildTime(version string) (time.Time, bool) {
+	p := strings.Fields(version)
+	if len(p) < 6 {
+		return time.Time{}, false
+	}
+	p = p[len(p)-6:]
+	t, err := time.Parse("Jan 2 15:04:05 2006", strings.Join([]string{p[1], p[2], p[3], p[5]}, " "))
+	return t, err == nil
+}
+
+// kernelCheck warns about a kernel without recent security fixes.
+func kernelCheck(built *time.Time, now time.Time) Finding {
+	if built == nil {
+		return f("kernel.old", StatusUnknown, "", nil)
+	}
+	age := now.Sub(*built)
+	k := f("kernel.old", StatusOK, "", map[string]string{"days": strconv.Itoa(max(0, int(age.Hours()/24)))})
+	if age > KernelStaleAfter {
+		k.Status = StatusWarn
+	}
+	return k
 }
 
 // updatesChecks: pending security updates are a warning, other updates a

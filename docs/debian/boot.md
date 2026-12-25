@@ -89,6 +89,10 @@ refuses to run when `/lib` is not the symlink to `usr/lib` and checks it again a
 chain: keep the console ready and boot B with `run slotB` from U-Boot. The update of 2026-11-26 was done by
 hand with the steps below (and broke `/lib`).
 
+Since 2026-12-25 the build checks the PGP signature of the source (`scripts/debian/kernel-signing-keys.gpg`) and
+turns on kernel hardening, memory cgroups and cgroup BPF; `MemoryMax=` and `DevicePolicy=` of the services had no
+effect before. `/etc/sysctl.d/60-nas-revival-hardening.conf` (from `deploy/debian/`) disables io_uring.
+
 ## Installing kernel modules
 
 `/lib` is a symlink to `usr/lib` on Debian 13. The modules tarball of `build-kernel.sh` starts with

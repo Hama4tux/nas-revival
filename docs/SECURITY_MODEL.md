@@ -124,7 +124,7 @@ files touched, commands run, whether it needs confirmation, whether it takes the
 
 SMB1 enabled · FTP enabled · root SSH with password · share writable by everyone · NFS export to
 `*` · certificate expiring < 30 days · pending Debian security updates (done W5.4: `updates.pending`,
-`updates.stale`) · listening ports not in the
+`updates.stale`) · kernel built more than 45 days ago (`kernel.old`, 2026-12-25) · listening ports not in the
 expected list · admin password unchanged since install · web UI exposed on non-LAN interface.
 Each finding: severity, explanation, one-click link to the setting.
 

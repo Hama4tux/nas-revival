@@ -1480,6 +1480,7 @@ export function installMock(): void {
         { id: 'updates.pending', status: updPackages.some((p) => p.security) ? 'warn' : updPackages.length ? 'info' : 'ok',
           params: { security: String(updPackages.filter((p) => p.security).length), total: String(updPackages.length) }, fix: '#/system/updates' },
         { id: 'updates.stale', status: 'ok', fix: '#/system/updates' },
+        { id: 'kernel.old', status: 'ok', params: { days: '12' } },
       ] });
     }
     // Update Manager (W5.4): the "upgrade" finishes ~15 s after it starts.

@@ -10,6 +10,7 @@ apt install smartmontools hdparm     # SMART card; disk power state and APM
 useradd --system --no-create-home --shell /usr/sbin/nologin nas-revival
 install -m 0755 nas-revival-armv5 /usr/local/bin/nas-revival
 install -m 0644 nas-revival.service nas-revival-helper.service /etc/systemd/system/
+install -m 0644 60-nas-revival-hardening.conf /etc/sysctl.d/   # kernel settings
 install -d -m 0700 -o nas-revival -g nas-revival /etc/nas-revival
 nas-revival set-password -config /etc/nas-revival     # must not be empty
 chown nas-revival:nas-revival /etc/nas-revival/admin.json
