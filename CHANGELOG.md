@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Jádro 6.12.123-nr2: stejné ochrany, komprese XZ, 4,5 MB místo 6,5 MB, takže nepřepíše zavaděč. `scripts/debian/qemu-bootm.sh` v emulátoru napodobuje kopírování jádra zavaděčem; potvrdil příčinu zaseknutí i start Debianu s menším jádrem. Na NASu zatím neběží.
 - Zkušební start nového jádra na jeden pokus bez sériové konzole: `scripts/debian/trial-kernel.sh` a `uboot-env.pl` (nové jádro do slotu B, slot A zůstává, po zaseknutí stačí vypnout a zapnout). První zkouška s jádrem 6.12.123 se zasekla a NAS se po vypnutí a zapnutí vrátil na původní jádro. Nejspíš bylo jádro moc velké a přepsalo v paměti zavaděč; sestavení i zápis teď takové jádro odmítnou.
 - Bezpečnost: připraveno jádro 6.12.123 s ochranou paměti jádra, SYN cookies, moduly Yama a Landlock a s fungujícími limity paměti a zařízení u služeb (dosud je jádro ignorovalo). Sestavení ověřuje i podpis PGP zdrojáků. Ověřeno startem celého Debianu v emulátoru s procesorem ARMv5 (ne s přesným čipem NASu). Na NAS zatím nenahrané, zápis do NAND čeká na souhlas vlastníka
 - Bezpečnostní poradce nově hlídá stáří jádra a upozorní, když je starší než 45 dní (Debian ho neaktualizuje)

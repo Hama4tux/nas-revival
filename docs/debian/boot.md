@@ -112,8 +112,12 @@ environment (bad CRC) should start the stock firmware; that path is not tested.
 First use 2026-12-25 with 6.12.123-nr1: the environment write from Linux worked, the kernel hung with nothing in the
 journal, and a power cycle returned to slot A. Most likely cause: `bootm` copies the image to 0x8000 and this one ended at
 0x641eac, but U-Boot itself runs at 0x600000-0x6cfee0 (6.12.119-nr1 ends at 0x5d5024). **The uImage data must not
-exceed 0x5f8000 bytes**; the build and both update scripts now refuse a larger one. QEMU loads the kernel without U-Boot, so
-it cannot show this.
+exceed 0x5f8000 bytes**; the build and both update scripts now refuse a larger one. `qemu -kernel`
+cannot show this, `scripts/debian/qemu-bootm.sh` does: it copies the image like `bootm` from a stub at 0x600000. The
+same test kernel started when padded to the size of 6.12.119-nr1 and stayed silent at the size of 6.12.123-nr1.
+6.12.123-nr2 has the same options but XZ compression (4.5 MB, ends at 0x45cb84). The QEMU kernel is the same source and
+.config plus `ARCH_VERSATILE SERIAL_AMBA_PL011(_CONSOLE) PCI_VERSATILE SCSI_SYM53C8XX_2 BLK_DEV_SD`, without
+`ARCH_MVEBU ARCH_ORION5X SOUND DRM WLAN MODULES`.
 
 ## Installing kernel modules
 
