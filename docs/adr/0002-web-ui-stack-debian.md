@@ -17,7 +17,8 @@
   framework costs disk space (about 95 KiB gzip), not RAM. This matches the owner's other
   projects.
 - **Privileges:** the service runs as user `nas-revival` with a systemd sandbox; the
-  read-only stage needs only group `disk` and `CAP_SYS_RAWIO` for SMART. Write operations
+  read-only stage needs only group `disk` and `CAP_SYS_RAWIO` for SMART (superseded 2026-12-25: the
+  helper reads SMART, the web service has neither; ADR 0003). Write operations
   (Samba, NFS, users) will go through a separate, narrowly scoped privileged helper with
   typed operations, never shell strings from requests.
 - **Authentication:** one administrator, argon2id hash in `/etc/nas-revival/admin.json`

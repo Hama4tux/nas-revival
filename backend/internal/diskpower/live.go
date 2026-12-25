@@ -35,13 +35,13 @@ type apmInfo struct {
 	level     *int
 }
 
-// Reader asks the drive with hdparm -C, which never wakes it.
+// Reader asks the drive with hdparm -C, which never wakes it. It needs raw disk
+// access, so it runs in the helper.
 type Reader struct {
-	Run        Runner
-	Now        func() time.Time
-	ConfigPath string
-	mu         sync.Mutex
-	apm        map[string]apmInfo
+	Run Runner
+	Now func() time.Time
+	mu  sync.Mutex
+	apm map[string]apmInfo
 }
 
 func (r *Reader) Read(ctx context.Context, device string) Live {
@@ -68,6 +68,3 @@ func (r *Reader) Read(ctx context.Context, device string) Live {
 	}
 	return l
 }
-
-// Config reads the stored settings (written by the helper).
-func (r *Reader) Config() (Config, error) { return Load(r.ConfigPath) }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+- Bezpečnost: webová služba už nemá přímý přístup k diskům ani k paměti NAND. Údaje SMART a stav napájení disků za ni čte helper dvěma pevně danými operacemi jen pro čtení, spící disk se tím nebudí. Stránky Úložiště, Přehled a Hardware fungují stejně. `scripts/webui/deploy.sh` nově nasazuje i soubory obou služeb a restartuje web i helper; když web nenaběhne, vrátí předchozí verzi. Ověřeno testy, na NAS zatím nenasazeno (byl vypnutý)
+- Bezpečnost: omezení počtu pokusů o přihlášení počítá pokus už před ověřením hesla, takže platí i pro souběžné požadavky. Nově platí i limit 20 chybných pokusů za 5 minut na jeden účet ze všech zařízení dohromady; zařízení, ze kterého se účet už přihlásil, tím zablokovat nejde. Když se ověřuje příliš mnoho přihlášení najednou, NAS odpoví „zkuste to za chvíli“ místo hromadění požadavků. Ověřeno testy, na NAS zatím nenasazeno
+
 ## 2026-12-07
 - Běžné aktualizace Debianu (`apt update && apt upgrade`) jsou na NASu bezpečné: jádro a jeho moduly nespravuje apt, ale `update-kernel.sh` (sloty A/B v NAND). Nový soubor `/etc/apt/preferences.d/50-nas-revival-no-kernel` navíc zakáže instalaci debianího jádra (`linux-image-*`, `linux-headers-*`) a `flash-kernel`, ani jako závislost jiného balíčku. Ty by zapisovaly do `/boot` a bootovacích skriptů, které NSA310 nepoužívá. Pravidlo je v sestavení systému (`build-rootfs.sh`) a je nastavené i na NASu vlastníka; ověřeno, že apt teď pro tyto balíčky nenabízí žádnou verzi.
 

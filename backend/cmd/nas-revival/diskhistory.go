@@ -4,17 +4,37 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"time"
 
 	"nas-revival/backend/internal/diskpower"
+	"nas-revival/backend/internal/helper"
 	"nas-revival/backend/internal/smart"
 	"nas-revival/backend/internal/storage"
 )
+
+// helperDiskPower reads the power state through the helper (the web process has no
+// access to the disks) and the stored settings from their file.
+type helperDiskPower struct {
+	c          *helper.Client
+	configPath string
+}
+
+func (p helperDiskPower) Read(ctx context.Context, device string) diskpower.Live {
+	l, err := p.c.DiskPowerState(ctx, device)
+	if err != nil {
+		slog.Warn("disk power state failed", "device", device, "err", err)
+		return diskpower.Live{State: diskpower.StateUnknown, CheckedAt: time.Now()}
+	}
+	return l
+}
+
+func (p helperDiskPower) Config() (diskpower.Config, error) { return diskpower.Load(p.configPath) }
 
 // diskHistorySampler gives the standby tracker one round of samples (PWR-04)
 // and remembers which disks were present for the health warnings.
 type diskHistorySampler struct {
 	storage storage.Collector
-	power   *diskpower.Reader
+	power   helperDiskPower
 	smart   *smart.Service
 	tracker *diskpower.Tracker
 

@@ -19,6 +19,7 @@ import (
 	"nas-revival/backend/internal/nfs"
 	"nas-revival/backend/internal/services"
 	"nas-revival/backend/internal/shares"
+	"nas-revival/backend/internal/smart"
 	"nas-revival/backend/internal/smb"
 	"nas-revival/backend/internal/sshd"
 	"nas-revival/backend/internal/tasks"
@@ -130,6 +131,31 @@ func (c *Client) SmartTest(ctx context.Context, diskID, typ string) (SmartTestRe
 	long.Timeout = 45 * time.Second
 	err := long.Call(ctx, "smart.test", map[string]string{"diskId": diskID, "type": typ}, &r)
 	return r, err
+}
+
+// diskReadTimeout covers smartctl and hdparm with their own limits (20 s).
+const diskReadTimeout = 25 * time.Second
+
+// SmartRead returns smartctl's JSON output for a disk (kernel name) without
+// waking it; smart.ErrUnavailable when smartctl is not installed.
+func (c *Client) SmartRead(ctx context.Context, device string, detail bool) ([]byte, error) {
+	var raw json.RawMessage
+	long := *c
+	long.Timeout = diskReadTimeout
+	err := long.Call(ctx, "smart.read", map[string]any{"device": device, "detail": detail}, &raw)
+	if he, ok := AsError(err); ok && he.Code == CodeNotInstalled {
+		return nil, smart.ErrUnavailable
+	}
+	return raw, err
+}
+
+// DiskPowerState reads the drive's power state without waking it.
+func (c *Client) DiskPowerState(ctx context.Context, device string) (diskpower.Live, error) {
+	var l diskpower.Live
+	long := *c
+	long.Timeout = diskReadTimeout
+	err := long.Call(ctx, "disk.powerState", map[string]string{"device": device}, &l)
+	return l, err
 }
 
 // DiskSetPower stores and applies standby timeout and APM. A sleeping disk

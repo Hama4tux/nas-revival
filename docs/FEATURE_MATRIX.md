@@ -40,7 +40,7 @@ M = noticeable while used (subprocess, parsing, short spikes) · H = sustained c
 | SEC-02 | Security | Admin login argon2id, sessions (30 min idle / 12 h), logout | P0 | Tested | — | x/crypto | M (16 MiB per login) | brute force, session theft | HttpOnly/Secure/SameSite=Strict; 401 without session | — |
 | SEC-03 | Security | Login rate limit 5 / 5 min per client | P0 | Tested | — | — | L | DoS by lockout | 429 + Retry-After | SEC-02 |
 | SEC-04 | Security | CSRF header + security headers (CSP, nosniff, frame deny) | P0 | Tested | — | — | L | cross-site writes | non-GET without header = 403 | SEC-02 |
-| SEC-05 | Privilege | Web runs unprivileged in systemd sandbox | P0 | Tested | — | systemd | L | sandbox escape | runs as `nas-revival`, only CAP_SYS_RAWIO | — |
+| SEC-05 | Privilege | Web runs unprivileged in systemd sandbox | P0 | Tested | — | systemd | L | sandbox escape | runs as `nas-revival`, no capabilities, no block devices (since 2026-12-25; not yet verified on the NAS) | — |
 | PRIV-01 | Privilege | Root helper on Unix socket, peer uid check, typed ops (ADR 0003) | P0 | Tested | — | — | L | root code reachable from web | only uid nas-revival accepted; unknown op rejected; fuzzed validators | SEC-05 |
 | NET-02 | Network | IP mode / static address / gateway / DNS with 180 s confirm-or-rollback | P1 | Implemented | — | systemd-networkd | L | admin lockout | unconfirmed change reverts, also after reboot | PRIV-01 |
 | NET-03 | Network | NTP servers | P1 | Implemented | — | timesyncd | L | wrong time breaks TLS | restart timesyncd, status shown | PRIV-01 |

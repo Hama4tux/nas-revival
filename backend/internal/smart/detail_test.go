@@ -138,7 +138,7 @@ func TestDetailServiceCacheAndInvalidate(t *testing.T) {
 		t.Fatalf("invalidate must drop cache, calls=%d", calls)
 	}
 	u := &DetailService{TTL: time.Second, Now: time.Now,
-		Run: func(context.Context, string) ([]byte, error) { return nil, errUnavailable }}
+		Run: func(context.Context, string) ([]byte, error) { return nil, ErrUnavailable }}
 	if d := u.Detail(context.Background(), "sda"); d.Error != "smartctl_unavailable" {
 		t.Fatalf("unavailable: %+v", d)
 	}

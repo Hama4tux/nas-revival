@@ -11,9 +11,8 @@ Group=nas-revival
 # Read-only overview: SMART needs raw disk access, nothing else is privileged.
 # nas-backup: read the backup history /var/lib/nas-backup/task-history.json (0640); the key
 # directory stays 0700, so nothing else of that account is readable.
-SupplementaryGroups=disk nas-backup
-AmbientCapabilities=CAP_SYS_RAWIO
-CapabilityBoundingSet=CAP_SYS_RAWIO
+SupplementaryGroups=nas-backup
+CapabilityBoundingSet=
 StateDirectory=nas-revival
 StateDirectoryMode=0700
 # 256 MiB RAM: keep the Go heap small; argon2 needs 16 MiB per login.
@@ -23,6 +22,8 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
+# No disk or NAND access: group disk equals root. The helper reads SMART and the power state (ADR 0003).
+PrivateDevices=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

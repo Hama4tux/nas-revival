@@ -256,7 +256,7 @@ func testType(v int) string {
 func DetailExecRunner(ctx context.Context, device string) ([]byte, error) {
 	path, err := exec.LookPath("smartctl")
 	if err != nil {
-		return nil, errUnavailable
+		return nil, ErrUnavailable
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
@@ -292,7 +292,7 @@ func (s *DetailService) Detail(ctx context.Context, device string) Detail {
 	raw, err := s.Run(ctx, device)
 	var d Detail
 	switch {
-	case errors.Is(err, errUnavailable):
+	case errors.Is(err, ErrUnavailable):
 		d = Detail{Health: "unknown", Attributes: []Attribute{}, History: []SelfTestEntry{}, Error: "smartctl_unavailable"}
 	case err != nil:
 		d = Detail{Health: "unknown", Attributes: []Attribute{}, History: []SelfTestEntry{}, Error: "smartctl_failed"}

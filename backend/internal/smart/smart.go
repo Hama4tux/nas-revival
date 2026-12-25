@@ -35,12 +35,13 @@ type Report struct {
 // JSON output; smartctl's non-zero exit bitmask is not treated as failure.
 type Runner func(ctx context.Context, device string) ([]byte, error)
 
-var errUnavailable = errors.New("smartctl unavailable")
+// ErrUnavailable: smartctl is not installed.
+var ErrUnavailable = errors.New("smartctl unavailable")
 
 func ExecRunner(ctx context.Context, device string) ([]byte, error) {
 	path, err := exec.LookPath("smartctl")
 	if err != nil {
-		return nil, errUnavailable
+		return nil, ErrUnavailable
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
@@ -53,39 +54,46 @@ func ExecRunner(ctx context.Context, device string) ([]byte, error) {
 	return out, nil
 }
 
+// retryTTL is how long a report with a failed query is kept: long enough to
+// prevent a query storm, short enough to recover soon after the start, when
+// the helper may not answer yet.
+const retryTTL = 30 * time.Second
+
 // Service caches reports so the dashboard cannot trigger a SMART query storm.
 type Service struct {
-	Run      Runner
-	Devices  func() []string
-	TTL      time.Duration
-	Now      func() time.Time
-	mu       sync.Mutex
-	cached   *Report
-	cachedAt time.Time
+	Run     Runner
+	Devices func() []string
+	TTL     time.Duration
+	Now     func() time.Time
+	mu      sync.Mutex
+	cached  *Report
+	expires time.Time
 }
 
 func (s *Service) Report(ctx context.Context) Report {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.cached != nil && s.Now().Sub(s.cachedAt) < s.TTL {
+	if s.cached != nil && s.Now().Before(s.expires) {
 		return *s.cached
 	}
+	ttl := s.TTL
 	r := Report{CheckedAt: s.Now().UTC(), Disks: []Disk{}}
 	for _, dev := range s.Devices() {
 		raw, err := s.Run(ctx, dev)
-		if errors.Is(err, errUnavailable) {
+		if errors.Is(err, ErrUnavailable) {
 			r.Error = "smartctl_unavailable"
 			r.Disks = []Disk{}
 			break
 		}
 		if err != nil {
 			slog.Warn("smartctl failed", "device", dev, "err", err)
+			ttl = min(ttl, retryTTL)
 			r.Disks = append(r.Disks, Disk{Name: dev, Health: "unknown"})
 			continue
 		}
 		r.Disks = append(r.Disks, Parse(dev, raw))
 	}
-	s.cached, s.cachedAt = &r, s.Now()
+	s.cached, s.expires = &r, s.Now().Add(ttl)
 	return r
 }
 

@@ -46,8 +46,9 @@ flowchart LR
   helper. No per-module daemons, no per-metric scripts. Optional services (Samba, NFS, Avahi…) are
   ordinary Debian packages started only when enabled.
 - **Web process** (`nas-revival`): auth, sessions, authorization, input validation (first layer),
-  the shared monitoring collector, read-only data from `/proc`, `/sys`, `smartctl --nocheck=standby`.
-  Sandbox: `ProtectSystem=strict`, `NoNewPrivileges`, only `CAP_SYS_RAWIO` + group `disk` for SMART.
+  the shared monitoring collector, read-only data from `/proc` and `/sys`; SMART and the disks' power
+  state come from the helper. Sandbox: `ProtectSystem=strict`, `NoNewPrivileges`, `PrivateDevices`, no
+  capabilities, no access to block devices.
 - **Helper** (`nas-revival helper`): the only place that changes the system. Accepts one JSON
   request per connection from uid `nas-revival` only (`SO_PEERCRED`), validates every field again,
   runs **fixed executables with argument arrays** (never a shell), writes only registered files

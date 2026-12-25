@@ -24,7 +24,8 @@ LAN client ──HTTPS──▶ nas-revival (uid nas-revival, sandbox) ──Uni
 
 | Rule | Implementation |
 |---|---|
-| Web never root | systemd `User=nas-revival`, `NoNewPrivileges`, `ProtectSystem=strict`, only `CAP_SYS_RAWIO` + group `disk` (SMART) |
+| Web never root | systemd `User=nas-revival`, `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateDevices`, no capabilities, not in group `disk` (raw disk access equals root) |
+| Disk queries only in the helper | ops `smart.read` and `disk.powerState`: a kernel disk name checked against the present disks, fixed `smartctl`/`hdparm` arguments, never wake a sleeping disk |
 | No generic root API | helper op table; no `exec`, `write_file`, `read_file` or path-taking op |
 | No user-supplied paths to system files | ops take IDs (share id, disk by-id, unit name from allowlist); helper maps IDs to paths |
 | No sudo | the helper is the only privileged entry point; `nas-revival` has no sudoers entry |
@@ -47,8 +48,10 @@ files touched, commands run, whether it needs confirmation, whether it takes the
   `nas-admin`, `nas-viewer`; others = standard user (own password only).
 - Sessions: random 256-bit id, server-side map, idle 30 min, absolute 12 h, rotate on login,
   invalidate all sessions of a user on password change. Session list and forced logout in M5.
-- Brute force: per-client limit 5 failures / 5 min (exists) + global concurrency 1 for argon2
-  verification (protects RAM) + per-account backoff (M2).
+- Brute force: 5 failures / 5 min per client and 20 / 5 min per account from all clients (a client that has
+  logged in to the account since the service started is exempt from the account limit, so guessing cannot lock the
+  owner out). An attempt counts before its password is verified, so parallel requests cannot pass the limit. One
+  argon2 verification at a time, at most 8 running or waiting (then `503 busy`), to protect RAM and CPU.
 - First boot: password set locally over SSH (`nas-revival set-password`), no default password.
   A first-run web enrollment, if ever added, must require physical presence (COPY button press).
 - TOTP: optional, P3.

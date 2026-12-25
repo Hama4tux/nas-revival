@@ -46,6 +46,8 @@ type Dispatcher struct {
 	Firewall *FirewallManager
 	Time     *TimeManager
 	Smart    *SmartManager
+	// DiskRead reads SMART and the power state for the web process; nil disables it.
+	DiskRead *DiskReadManager
 	Power    *DiskPowerManager
 	SysPower *SystemPowerManager
 	// Config keeps the history of the managed files; nil disables it.
@@ -233,6 +235,11 @@ func (d *Dispatcher) Handle(ctx context.Context, req request) (any, error) {
 			return nil, err
 		}
 		return d.Smart.Test(ctx, a.DiskID, a.Type)
+	case "smart.read", "disk.powerState":
+		if d.DiskRead == nil {
+			break
+		}
+		return d.handleDiskRead(ctx, req)
 	case "disk.setPower":
 		if d.Power == nil {
 			break

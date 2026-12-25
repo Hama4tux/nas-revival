@@ -2,6 +2,7 @@ package smart
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -61,11 +62,37 @@ func TestServiceCachesAndReportsUnavailable(t *testing.T) {
 	}
 
 	u := &Service{
-		Run:     func(context.Context, string) ([]byte, error) { return nil, errUnavailable },
+		Run:     func(context.Context, string) ([]byte, error) { return nil, ErrUnavailable },
 		Devices: func() []string { return []string{"sda"} },
 		TTL:     time.Minute, Now: time.Now,
 	}
 	if r := u.Report(context.Background()); r.Error != "smartctl_unavailable" || r.Disks == nil || len(r.Disks) != 0 {
 		t.Fatalf("got %+v", r)
+	}
+}
+
+func TestServiceRetriesAFailedQuerySoon(t *testing.T) {
+	now := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
+	calls, fail := 0, errors.New("helper not ready")
+	s := &Service{
+		Run: func(context.Context, string) ([]byte, error) {
+			calls++
+			return []byte(healthy), fail
+		},
+		Devices: func() []string { return []string{"sda"} },
+		TTL:     10 * time.Minute,
+		Now:     func() time.Time { return now },
+	}
+	if r := s.Report(context.Background()); r.Disks[0].Health != "unknown" {
+		t.Fatalf("%+v", r)
+	}
+	fail = nil
+	now = now.Add(retryTTL - time.Second)
+	if s.Report(context.Background()); calls != 1 {
+		t.Fatal("failure must be cached for a moment")
+	}
+	now = now.Add(time.Second)
+	if r := s.Report(context.Background()); calls != 2 || r.Disks[0].Health != "passed" {
+		t.Fatalf("calls=%d %+v", calls, r)
 	}
 }

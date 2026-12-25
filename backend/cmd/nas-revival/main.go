@@ -116,13 +116,17 @@ func serve(args []string) error {
 	defer stop()
 
 	reader := hal.Reader{Root: *root}
+	hc := &helper.Client{Socket: *helperSock}
+	smartRun := func(detail bool) smart.Runner {
+		return func(ctx context.Context, device string) ([]byte, error) { return hc.SmartRead(ctx, device, detail) }
+	}
 	smartSvc := &smart.Service{
-		Run:     smart.ExecRunner,
+		Run:     smartRun(false),
 		Devices: func() []string { return smartDevices(reader) },
 		TTL:     10 * time.Minute,
 		Now:     time.Now,
 	}
-	diskPower := &diskpower.Reader{Run: diskpower.ExecRunner, Now: time.Now, ConfigPath: diskpower.DefaultConfigPath}
+	diskPower := helperDiskPower{c: hc, configPath: diskpower.DefaultConfigPath}
 	collector := system.NewCollector(*root, system.NewServiceChecker(system.DefaultUnits))
 	collector.Smart = smartSvc
 	collector.Backups = (&tasks.BackupStatusSource{ConfigPath: tasks.DefaultConfigPath, HistoryPath: tasks.DefaultBackupHistoryPath, TTL: time.Minute, Now: time.Now}).Statuses
@@ -136,7 +140,6 @@ func serve(args []string) error {
 	dhs := &diskHistorySampler{storage: storage.Collector{HAL: reader, StatFS: statFS}, power: diskPower, smart: smartSvc}
 	dhs.tracker = diskpower.NewTracker(filepath.Join(*stateDir, "disk-power-history.json"), dhs.sample)
 	collector.DiskWear = dhs.warnings
-	hc := &helper.Client{Socket: *helperSock}
 	// HW-01/HW-04: journal events on threshold changes, red LED blinks while critical.
 	watcher := &hardware.Watcher{SetFault: hc.LEDFault, Settings: hwSettings.Get}
 	// W4.5: health problems become lasting notifications.
@@ -180,7 +183,7 @@ func serve(args []string) error {
 	srv.Network, srv.Time = hc, hc
 	srv.Storage = storage.Collector{HAL: reader, StatFS: statFS}
 	// Short TTL: the UI polls progress of a running self-test.
-	srv.SmartDetail = &smart.DetailService{Run: smart.DetailExecRunner, TTL: 5 * time.Second, Now: time.Now}
+	srv.SmartDetail = &smart.DetailService{Run: smartRun(true), TTL: 5 * time.Second, Now: time.Now}
 	srv.SmartTests = hc
 	srv.DiskPower = diskPower
 	srv.DiskPowerSet = hc
@@ -415,6 +418,9 @@ func runHelper(args []string) error {
 		Firewall: fwm,
 		Time:     tm,
 		Smart:    &helper.SmartManager{Resolve: resolveSmartDisk, Run: helper.ExecRunner},
+		DiskRead: &helper.DiskReadManager{Devices: func() []string { return smartDevices(hal.Reader{Root: "/"}) },
+			Summary: smart.ExecRunner, Detail: smart.DetailExecRunner,
+			Power: (&diskpower.Reader{Run: diskpower.ExecRunner, Now: time.Now}).Read},
 		Power:    dp,
 		SysPower: sp,
 		Config:   cm,

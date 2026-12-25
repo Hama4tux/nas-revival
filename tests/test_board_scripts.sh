@@ -41,6 +41,12 @@ check "fault on: red sys blinks"           "$(cat "$work/leds/nsa310:red:sys/tri
 NSA310_LEDS_ROOT=$work/leds sh "$here/nsa310-leds" fault off
 check "fault off: panic trigger again"     "$(cat "$work/leds/nsa310:red:sys/trigger")" "panic"
 
+# The web service must never get raw disk access back: group disk equals root (ADR 0003).
+unit=$(grep -v '^#' "$here/nas-revival.service")
+check "web unit: no disk group"            "$(grep -cE '^SupplementaryGroups=.*\bdisk\b' <<<"$unit")" "0"
+check "web unit: no capabilities"          "$(grep -E '^(Ambient|CapabilityBounding)' <<<"$unit")" "CapabilityBoundingSet="
+check "web unit: private devices"          "$(grep -c '^PrivateDevices=yes' <<<"$unit")" "1"
+
 # Fan: a fake LM85 that stores what is written.
 run_fan() { # <defaults content>
   rm -rf "$work/sys"; mkdir -p "$work/sys/hwmon0"; echo lm85 >"$work/sys/hwmon0/name"

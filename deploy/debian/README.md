@@ -2,8 +2,8 @@
 
 Deployed to the NAS on 2026-11-25 (about 24 MiB RSS after start). Build on the workstation with
 `scripts/webui/build.sh` (output in `output/webui/`). An update of an installed NAS is `scripts/webui/deploy.sh [host]`
-(copies the binary, keeps the old one as `nas-revival.prev`, restarts `nas-revival` and puts the old binary back when
-the service is not up within 30 s). First installation, on the NAS as root:
+(copies the binary and the units of the web service and the helper, keeps the old ones as `*.prev`, restarts both
+services and puts everything back when the web is not up within 60 s). First installation, on the NAS as root:
 
 ```sh
 apt install smartmontools hdparm     # SMART card; disk power state and APM
@@ -207,8 +207,8 @@ The UI listens on HTTPS port 8443 with a self-signed certificate generated on fi
 in `/var/lib/nas-revival/tls` (replace `cert.pem`/`key.pem` to avoid the browser warning).
 There is one administrator account, independent of Linux and Samba users.
 
-To verify on the device: memory use, `systemctl show` inside the sandbox, and whether
-`smartctl` works with only `CAP_SYS_RAWIO` and group `disk`.
+The web service has no access to block devices; SMART and the power state are read by the helper, so
+update both together (`scripts/webui/deploy.sh` does).
 
 Base system tuning (owner decision 2026-11-25, ADR 0007):
 
