@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,11 +21,11 @@ func TestHashAndVerify(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := v.Verify("admin", "correct horse"); err != nil {
+	if err := v.Verify(context.Background(), "admin", "correct horse"); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range [][2]string{{"admin", "wrong"}, {"root", "correct horse"}, {"", ""}} {
-		if err := v.Verify(c[0], c[1]); err != ErrInvalidCredentials {
+		if err := v.Verify(context.Background(), c[0], c[1]); err != ErrInvalidCredentials {
 			t.Fatalf("%v accepted", c)
 		}
 	}
@@ -108,40 +109,6 @@ func TestSessionsBounded(t *testing.T) {
 	}
 	if _, _, ok := s.Lookup(first); ok {
 		t.Fatal("oldest session should have been evicted")
-	}
-}
-
-func TestLimiter(t *testing.T) {
-	now := time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC)
-	l := NewLimiter()
-	l.Now = func() time.Time { return now }
-	for i := 0; i < 5; i++ {
-		if _, b := l.Blocked("a"); b {
-			t.Fatalf("blocked after %d", i)
-		}
-		l.Fail("a")
-		now = now.Add(time.Second)
-	}
-	wait, b := l.Blocked("a")
-	if !b || wait != 5*time.Minute-5*time.Second {
-		t.Fatalf("blocked=%v wait=%v", b, wait)
-	}
-	if _, b := l.Blocked("b"); b {
-		t.Fatal("other client blocked")
-	}
-	l.Fail("b")
-	if n := l.BlockedCount(); n != 1 {
-		t.Fatalf("blocked count %d", n)
-	}
-	l.Reset("b")
-	now = now.Add(wait)
-	if _, b := l.Blocked("a"); b {
-		t.Fatal("window should have slid")
-	}
-	l.Fail("a")
-	l.Reset("a")
-	if len(l.fails) != 0 {
-		t.Fatal("reset failed")
 	}
 }
 

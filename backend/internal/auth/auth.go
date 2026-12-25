@@ -4,6 +4,7 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
@@ -13,8 +14,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
-	"time"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -29,7 +28,16 @@ const (
 	saltLen      = 16
 )
 
-var ErrInvalidCredentials = errors.New("invalid credentials")
+var (
+	ErrInvalidCredentials = errors.New("invalid credentials")
+	// ErrBusy: too many passwords are waiting for verification (or the client
+	// gave up waiting); nothing was checked.
+	ErrBusy = errors.New("password verification busy")
+)
+
+// maxVerifyQueue is how many verifications may run or wait at once. One hash
+// takes seconds on the NAS, a longer queue would only pile up requests.
+const maxVerifyQueue = 8
 
 // Credentials is the on-disk administrator record.
 type Credentials struct {
@@ -150,7 +158,8 @@ type HashLookup func(username string) (hash string, ok bool)
 type Verifier struct {
 	lookup HashLookup
 	dummy  argonHash
-	sem    chan struct{}
+	queue  chan struct{} // running and waiting verifications
+	sem    chan struct{} // the running one
 }
 
 // NewVerifier accepts exactly one account (tests, single-administrator mode).
@@ -174,12 +183,24 @@ func NewLookupVerifier(lookup HashLookup) (*Verifier, error) {
 		return nil, err
 	}
 	d, _ := parseHash(dummy)
-	return &Verifier{lookup: lookup, dummy: d, sem: make(chan struct{}, 1)}, nil
+	return &Verifier{lookup: lookup, dummy: d, queue: make(chan struct{}, maxVerifyQueue), sem: make(chan struct{}, 1)}, nil
 }
 
-func (v *Verifier) Verify(username, password string) error {
-	v.sem <- struct{}{}
-	defer func() { <-v.sem }()
+// Verify returns nil, ErrInvalidCredentials, or ErrBusy when the password was
+// not checked at all.
+func (v *Verifier) Verify(ctx context.Context, username, password string) error {
+	select {
+	case v.queue <- struct{}{}:
+		defer func() { <-v.queue }()
+	default:
+		return ErrBusy
+	}
+	select {
+	case v.sem <- struct{}{}:
+		defer func() { <-v.sem }()
+	case <-ctx.Done():
+		return ErrBusy
+	}
 	stored, ok := v.lookup(username)
 	h, err := parseHash(stored)
 	if !ok || err != nil {
@@ -190,78 +211,4 @@ func (v *Verifier) Verify(username, password string) error {
 		return nil
 	}
 	return ErrInvalidCredentials
-}
-
-// Limiter blocks a client after too many failed logins within a window.
-type Limiter struct {
-	Max    int
-	Window time.Duration
-	Now    func() time.Time
-	mu     sync.Mutex
-	fails  map[string][]time.Time
-}
-
-func NewLimiter() *Limiter {
-	return &Limiter{Max: 5, Window: 5 * time.Minute, Now: time.Now, fails: map[string][]time.Time{}}
-}
-
-// Blocked reports whether the client must wait, and for how long.
-func (l *Limiter) Blocked(client string) (time.Duration, bool) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.Now()
-	f := l.pruneLocked(client, now)
-	if len(f) < l.Max {
-		return 0, false
-	}
-	return f[0].Add(l.Window).Sub(now), true
-}
-
-// BlockedCount is the number of clients blocked right now.
-func (l *Limiter) BlockedCount() int {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.Now()
-	n := 0
-	for k := range l.fails {
-		if len(l.pruneLocked(k, now)) >= l.Max {
-			n++
-		}
-	}
-	return n
-}
-
-func (l *Limiter) Fail(client string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.Now()
-	l.fails[client] = append(l.pruneLocked(client, now), now)
-	if len(l.fails) > 1024 { // bound memory under a scan from many addresses
-		for k := range l.fails {
-			if len(l.pruneLocked(k, now)) == 0 {
-				delete(l.fails, k)
-			}
-		}
-	}
-}
-
-func (l *Limiter) Reset(client string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	delete(l.fails, client)
-}
-
-func (l *Limiter) pruneLocked(client string, now time.Time) []time.Time {
-	f := l.fails[client]
-	i := 0
-	for i < len(f) && now.Sub(f[i]) >= l.Window {
-		i++
-	}
-	f = f[i:]
-	if len(f) == 0 {
-		delete(l.fails, client)
-		return nil
-	}
-	l.fails[client] = f
-	return f
 }

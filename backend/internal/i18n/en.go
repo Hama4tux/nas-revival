@@ -5,6 +5,7 @@ package i18n
 // non-constant part. TestCatalogComplete lists what is missing or stale.
 var enCatalog = map[string]string{
 	"Příliš mnoho pokusů, zkuste to později.":                                              "Too many attempts. Try again later.",                                                              // internal/api/account.go:25
+	"NAS právě ověřuje jiná přihlášení, zkuste to za chvíli.":                              "The NAS is checking other logins. Try again in a moment.",                                         // internal/api/api.go
 	"Heslo záchranného administrátora se mění přes SSH příkazem nas-revival set-password.": "The rescue administrator password is changed over SSH with the nas-revival set-password command.", // internal/api/account.go:37
 	"Změna vlastního hesla: špatné současné heslo (%s)":                                    "Password change: wrong current password (%s)",                                                     // internal/api/account.go:50
 	"Současné heslo nesouhlasí.":                                                           "The current password does not match.",                                                             // internal/api/account.go:51

@@ -288,13 +288,31 @@ func clientIP(r *http.Request) string {
 	return host
 }
 
-func (s *Server) login(w http.ResponseWriter, r *http.Request) {
-	ip := clientIP(r)
-	if wait, blocked := s.Limiter.Blocked(ip); blocked {
+// checkPassword verifies a password under the login limiter. answered means the
+// attempt was refused without checking it and the response is already written.
+func (s *Server) checkPassword(w http.ResponseWriter, r *http.Request, user, password string) (ok, answered bool) {
+	attempt, wait := s.Limiter.Begin(clientIP(r), user)
+	if attempt == nil {
 		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds()+0.999)))
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "Příliš mnoho pokusů, zkuste to později.")
-		return
+		return false, true
 	}
+	defer attempt.Cancel() // no effect after Succeed or Fail
+	switch err := s.Verifier.Verify(r.Context(), user, password); {
+	case err == nil:
+		attempt.Succeed()
+		return true, false
+	case errors.Is(err, auth.ErrBusy):
+		w.Header().Set("Retry-After", "5")
+		writeError(w, http.StatusServiceUnavailable, "busy", "NAS právě ověřuje jiná přihlášení, zkuste to za chvíli.")
+		return false, true
+	}
+	attempt.Fail()
+	return false, false
+}
+
+func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	ip := clientIP(r)
 	var body struct {
 		Username string `json:"username"`
 		Password string `json:"password"`
@@ -305,14 +323,16 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "Vyplňte jméno a heslo.")
 		return
 	}
-	if err := s.Verifier.Verify(body.Username, body.Password); err != nil {
-		s.Limiter.Fail(ip)
+	ok, answered := s.checkPassword(w, r, body.Username, body.Password)
+	if answered {
+		return
+	}
+	if !ok {
 		audit.Log(audit.Entry{Action: "login.fail", User: body.Username, Client: ip, Result: audit.Fail, Priority: 4,
 			Message: "Neúspěšné přihlášení uživatele " + body.Username})
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Nesprávné jméno nebo heslo.")
 		return
 	}
-	s.Limiter.Reset(ip)
 	token, err := s.Sessions.Create(body.Username, auth.Meta{Client: ip, Agent: r.UserAgent()})
 	if err != nil {
 		slog.Error("session create failed", "err", err)

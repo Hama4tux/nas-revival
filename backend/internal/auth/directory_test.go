@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -108,11 +109,11 @@ func TestLookupVerifier(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v.Verify("eva", "secret-pass") != nil || v.Verify("eva", "wrong") == nil || v.Verify("jana", "secret-pass") == nil {
+	if v.Verify(context.Background(), "eva", "secret-pass") != nil || v.Verify(context.Background(), "eva", "wrong") == nil || v.Verify(context.Background(), "jana", "secret-pass") == nil {
 		t.Error("verify")
 	}
 	broken, _ := NewLookupVerifier(func(string) (string, bool) { return "not-a-hash", true })
-	if broken.Verify("eva", "x") == nil {
+	if broken.Verify(context.Background(), "eva", "x") == nil {
 		t.Error("unparsable stored hash accepted")
 	}
 }

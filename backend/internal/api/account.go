@@ -2,7 +2,6 @@ package api
 
 import (
 	"net/http"
-	"strconv"
 
 	"nas-revival/backend/internal/accounts"
 	"nas-revival/backend/internal/audit"
@@ -20,11 +19,6 @@ func (s *Server) registerAccount(api *http.ServeMux) {
 func (s *Server) ownPassword(w http.ResponseWriter, r *http.Request) {
 	user := sessionUser(r)
 	ip := clientIP(r)
-	if wait, blocked := s.Limiter.Blocked(ip); blocked {
-		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds()+0.999)))
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "Příliš mnoho pokusů, zkuste to později.")
-		return
-	}
 	var body struct {
 		Current  string `json:"current"`
 		Password string `json:"password"`
@@ -44,14 +38,20 @@ func (s *Server) ownPassword(w http.ResponseWriter, r *http.Request) {
 		writeHelperError(w, err)
 		return
 	}
-	if len(body.Current) > 1024 || s.Verifier.Verify(user, body.Current) != nil {
-		s.Limiter.Fail(ip)
+	if len(body.Current) > 1024 {
+		writeInvalid(w, "current", "Současné heslo nesouhlasí.")
+		return
+	}
+	ok, answered := s.checkPassword(w, r, user, body.Current)
+	if answered {
+		return
+	}
+	if !ok {
 		audit.Log(audit.Entry{Action: "password.own.fail", User: user, Client: ip, Result: audit.Fail, Priority: 4,
 			Message: "Změna vlastního hesla: špatné současné heslo (" + user + ")"})
 		writeInvalid(w, "current", "Současné heslo nesouhlasí.")
 		return
 	}
-	s.Limiter.Reset(ip)
 	res, err := s.Users.UserSetPassword(r.Context(), user, body.Password)
 	if err != nil {
 		writeHelperError(w, err)
