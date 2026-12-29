@@ -305,7 +305,7 @@ systemctl daemon-reload && systemctl enable nas-revival-firewall.service
 
 Debian updates (W5.4, ADR 0016): the helper starts `nas-revival-updates@check.service` / `@upgrade.service`
 (root, runs `nas-revival updates run`, state in `/var/lib/nas-revival-updates/state.json`);
-`nas-revival-updates-check.timer` refreshes the list every night (nothing is installed automatically). Install
+`nas-revival-updates-check.timer` refreshes the list every night and installs security updates (`@security.service`). Install
 once, as root, then check with `scripts/webui/e2e-updates.sh` (runs one check, never installs):
 
 ```sh

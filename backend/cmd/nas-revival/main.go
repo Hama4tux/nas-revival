@@ -3,7 +3,7 @@
 //	nas-revival [-listen :8443] [-config /etc/nas-revival] [-state /var/lib/nas-revival]
 //	nas-revival set-password [-config /etc/nas-revival] [-user admin]
 //	nas-revival task run [-config /etc/nas-revival] [-state /var/lib/nas-revival] <id>
-//	nas-revival updates run [-state /var/lib/nas-revival-updates] <check|upgrade>
+//	nas-revival updates run [-state /var/lib/nas-revival-updates] <check|upgrade|security>
 //	nas-revival helper [-socket /run/nas-revival-helper/helper.sock] [-user nas-revival]
 package main
 
@@ -442,11 +442,7 @@ func runHelper(args []string) error {
 		Activity: &helper.ActivityManager{Measure: diskactivity.Reader{Root: "/"}},
 		Logs:     &helper.LogManager{Run: helper.ExecRunner},
 		Updates: &helper.UpdateManager{Dir: updates.DefaultStateDir, Run: helper.ExecRunner,
-			Free: func() (uint64, error) { _, _, avail, err := statFS("/"); return avail, err },
-			Memory: func() (uint64, error) {
-				m, err := hal.Reader{Root: "/"}.Memory()
-				return m.AvailableBytes + m.SwapFreeBytes, err
-			},
+			Free: rootFree, Memory: availableMemory,
 			BootTime:       func() (time.Time, error) { return updates.BootTime("/proc") },
 			RebootRequired: func() bool { _, err := os.Stat("/run/reboot-required"); return err == nil }},
 		Services: &helper.ServiceManager{Run: helper.ExecRunner, ProcRoot: "/proc", CgroupRoot: "/sys/fs/cgroup",
@@ -618,6 +614,13 @@ func runTask(args []string) error {
 	return nil
 }
 
+func rootFree() (uint64, error) { _, _, avail, err := statFS("/"); return avail, err }
+
+func availableMemory() (uint64, error) {
+	m, err := hal.Reader{Root: "/"}.Memory()
+	return m.AvailableBytes + m.SwapFreeBytes, err
+}
+
 // runUpdates is the ExecStart of nas-revival-updates@.service (root): the
 // Debian update check or upgrade (ADR 0016).
 func runUpdates(args []string) error {
@@ -627,12 +630,13 @@ func runUpdates(args []string) error {
 		return err
 	}
 	if fl.NArg() != 1 || !updates.ValidJob(fl.Arg(0)) {
-		return errors.New("usage: nas-revival updates run [-state D] <check|upgrade>")
+		return errors.New("usage: nas-revival updates run [-state D] <check|upgrade|security>")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	j := &updates.Job{Dir: *stateDir, Run: aptRun, Stream: aptStream, Now: time.Now,
 		BootTime: func() (time.Time, error) { return updates.BootTime("/proc") },
+		Room:     (&helper.UpdateManager{Free: rootFree, Memory: availableMemory}).Room,
 		Log:      func(format string, a ...any) { slog.Info(fmt.Sprintf(format, a...)) }}
 	err := j.Execute(ctx, fl.Arg(0))
 	if errors.Is(err, updates.ErrBusy) {

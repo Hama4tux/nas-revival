@@ -4,6 +4,7 @@
 - Jádro 6.12.123-nr2 na NASu úspěšně naběhlo ve třech zkušebních startech (dva restarty a jeden start z úplného vypnutí): ochrany jádra i limity paměti služeb platí, disk, síť, ventilátor a firewall fungují
 - `trial-kernel.sh rearm`: další zkušební start jádra, které už je v záložním slotu, bez přepisu slotů
 - Jádro 6.12.123-nr2 je na NASu natrvalo v hlavním slotu NAND a 6.12.119-nr1 v záložním; start z hlavního slotu ověřen
+- Bezpečnostní aktualizace Debianu se instalují samy každou noc kolem druhé hodiny: jen balíčky z bezpečnostního archivu, nikdy jádro ani zavaděč, bez odebírání balíčků a bez restartu. Ostatní aktualizace zůstávají na potvrzení ve webu
 
 ## 2026-12-25
 - Jádro 6.12.123-nr2: stejné ochrany, komprese XZ, 4,5 MB místo 6,5 MB, takže nepřepíše zavaděč. `scripts/debian/qemu-bootm.sh` v emulátoru napodobuje kopírování jádra zavaděčem; potvrdil příčinu zaseknutí i start Debianu s menším jádrem. Na NASu zatím neběží.

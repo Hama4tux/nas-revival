@@ -22,14 +22,6 @@ const (
 	CodeUpdatesSpace   = "updates_space"   // not enough free space or memory
 )
 
-// Upgrade preconditions: room for the downloaded .debs, their unpacked files
-// and dpkg's backups, and memory for apt's dependency solver (~60 MB on the NAS).
-const (
-	upgradeMinFree   = 300 << 20
-	upgradeFreeRatio = 3
-	upgradeMinMemory = 128 << 20
-)
-
 // UpdatesStatus is the answer of the update operations.
 type UpdatesStatus struct {
 	updates.State
@@ -58,10 +50,13 @@ type UpdateManager struct {
 }
 
 func (m *UpdateManager) running(ctx context.Context) string {
-	for _, job := range []string{updates.JobUpgrade, updates.JobCheck} {
+	for _, job := range []string{updates.JobUpgrade, updates.JobSecurity, updates.JobCheck} {
 		out, _ := m.Run(ctx, "systemctl", "is-active", updates.ServiceName(job))
 		switch strings.TrimSpace(string(out)) {
 		case "active", "activating", "deactivating", "reloading":
+			if job == updates.JobSecurity {
+				return updates.JobUpgrade // it installs too; the UI knows one kind
+			}
 			return job
 		}
 	}
@@ -143,19 +138,26 @@ func (m *UpdateManager) Upgrade(ctx context.Context, listedAt string) (UpdatesSt
 	if len(st.Packages) == 0 {
 		return UpdatesStatus{}, invalid("", "Není co instalovat.")
 	}
-	need := uint64(upgradeMinFree) + upgradeFreeRatio*uint64(st.DownloadBytes)
-	if free, err := m.Free(); err != nil || free < need {
-		return UpdatesStatus{}, &Error{Code: CodeUpdatesSpace,
-			Message: "Na systémovém disku není dost místa (potřeba " + mib(need) + ")."}
-	}
-	if mem, err := m.Memory(); err != nil || mem < upgradeMinMemory {
-		return UpdatesStatus{}, &Error{Code: CodeUpdatesSpace,
-			Message: "Málo volné paměti pro instalaci (potřeba " + mib(upgradeMinMemory) + "). Zastavte náročné úlohy a zkuste to znovu."}
+	if err := m.Room(st.DownloadBytes); err != nil {
+		return UpdatesStatus{}, err
 	}
 	if err := m.start(ctx, updates.JobUpgrade); err != nil {
 		return UpdatesStatus{}, err
 	}
 	return m.Get(ctx)
+}
+
+// Room refuses an installation the disk or the memory is too small for.
+func (m *UpdateManager) Room(download int64) error {
+	need := uint64(updates.MinFree) + updates.FreeRatio*uint64(download)
+	if free, err := m.Free(); err != nil || free < need {
+		return &Error{Code: CodeUpdatesSpace, Message: "Na systémovém disku není dost místa (potřeba " + mib(need) + ")."}
+	}
+	if mem, err := m.Memory(); err != nil || mem < updates.MinMemory {
+		return &Error{Code: CodeUpdatesSpace,
+			Message: "Málo volné paměti pro instalaci (potřeba " + mib(updates.MinMemory) + "). Zastavte náročné úlohy a zkuste to znovu."}
+	}
+	return nil
 }
 
 func mib(b uint64) string { return strconv.FormatUint((b+(1<<19))>>20, 10) + " MiB" }

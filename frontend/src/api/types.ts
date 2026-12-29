@@ -503,6 +503,8 @@ export type UpdateResult = 'running' | 'ok' | 'failed';
 export interface UpdateRun {
   startedAt: string; finishedAt?: string; result: UpdateResult; message?: string;
   total: number; done: number; packages?: string[];
+  /** Started by the nightly security job, not by a user. */
+  auto?: boolean;
 }
 export interface UpdatesState {
   checkedAt?: string; checkError?: string; listedAt?: string;

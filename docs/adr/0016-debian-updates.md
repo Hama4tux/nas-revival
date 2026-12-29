@@ -1,6 +1,6 @@
 # ADR 0016: Debian updates through a root job unit
 
-- Status: accepted (2026-11-27, W5.4 phase 1)
+- Status: accepted (2026-11-27, W5.4 phase 1); amended 2026-12-29: security updates install automatically
 - Scope: UPD-01 (check, list with security updates marked, install, restart recommendation), the advisor
   checks `updates.pending` / `updates.stale` (SEC-13). Not in scope: NAS Revival self-update (UPD-02) and kernel
   update from the web (UPD-04) – they need the signed release (open decision in OPEN.md).
@@ -43,8 +43,15 @@
   packages from a fixed list of libraries every long-running process uses (libc6, systemd, libssl3t64, PAM, zlib,
   …) together with the boot time; the recommendation disappears after the next boot. `/run/reboot-required`, when
   a package creates it, also counts. The web UI only recommends; the restart is the existing power dialog.
-- **Daily check**: `nas-revival-updates-check.timer` (04:40 + up to 45 min, `Persistent=true`) runs only the
-  `check` instance – nothing is installed automatically. The advisor warns about pending security updates
+- **Nightly security updates** (owner's decision 2026-12-29, on condition that no kernel is installed):
+  `nas-revival-updates-check.timer` (02:00 + up to 15 min, `Persistent=true`) runs the `security` instance: the check,
+  then `apt-get install --only-upgrade --no-remove name=version…` for the packages whose candidate comes from the
+  Debian security archive. The same command is simulated first and refused when it would remove a package or bring in
+  `linux-image-*`, `linux-headers-*`, `flash-kernel` or `u-boot-*`, also as a dependency (the first three are pinned
+  to -1 for every apt run as well). Nothing is installed when the lists could not be refreshed or space or memory is
+  short. The NAS is never restarted; the UI recommends it. The job blocks the scheduled shutdown like a manual
+  upgrade. Other updates stay manual. `unattended-upgrades` was not used: 25 more packages including Python. To go back to
+  checks only, set `Unit=nas-revival-updates@check.service` in the timer. The advisor warns about pending security updates
   (`updates.pending`) and about a list older than 7 days or never checked (`updates.stale`).
 - **API**: `GET /api/v1/updates` (administrator and read-only administrator), `POST /updates/check` and
   `POST /updates/upgrade {"listedAt"}` (administrator, `202`, audit `updates.check` / `updates.upgrade`). The

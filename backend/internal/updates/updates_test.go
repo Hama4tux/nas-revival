@@ -99,6 +99,7 @@ type fakeApt struct {
 	updateOut  string
 	updateErr  error
 	simulate   string
+	plan       string // answer of the simulated security installation
 	upgradeErr error
 	setup      []string
 }
@@ -109,6 +110,8 @@ func (f *fakeApt) run(_ context.Context, name string, args ...string) ([]byte, e
 	switch {
 	case last == "update":
 		return []byte(f.updateOut), f.updateErr
+	case contains(args, "-s") && contains(args, "install"):
+		return []byte(f.plan), nil
 	case contains(args, "-s"):
 		return []byte(f.simulate), nil
 	case contains(args, "--print-uris"):
@@ -150,6 +153,7 @@ func newJob(t *testing.T, f *fakeApt) *Job {
 	return &Job{Dir: t.TempDir(), Run: f.run, Stream: f.stream,
 		Now:      func() time.Time { clock = clock.Add(time.Second); return clock },
 		BootTime: func() (time.Time, error) { return boot, nil },
+		Room:     func(int64) error { return nil },
 		Log:      func(string, ...any) {}}
 }
 
@@ -217,6 +221,64 @@ func TestUpgrade(t *testing.T) {
 	st, _ = Load(j.Dir)
 	if len(st.RestartPackages) != 0 {
 		t.Errorf("after reboot: %v", st.RestartPackages)
+	}
+}
+
+const mixedUpdates = oneUpdate + "Inst vim [1] (2 Debian:13.9/stable [armel])\n"
+
+func TestSecurityInstallsOnlySecurityUpdates(t *testing.T) {
+	f := &fakeApt{simulate: mixedUpdates, plan: oneUpdate, setup: []string{"Setting up openssl (2) ..."}}
+	j := newJob(t, f)
+	if err := j.Execute(context.Background(), JobSecurity); err != nil {
+		t.Fatal(err)
+	}
+	st, _ := Load(j.Dir)
+	if u := st.Upgrade; u == nil || u.Result != ResultOK || !u.Auto || u.Total != 1 || u.Done != 1 {
+		t.Fatalf("upgrade: %+v", u)
+	}
+	var real []string
+	for _, c := range f.calls {
+		if strings.Contains(c, " -y ") {
+			real = append(real, c)
+		}
+	}
+	if len(real) != 1 || !strings.HasSuffix(real[0], "--force-confold install --only-upgrade --no-remove openssl=2") {
+		t.Errorf("installed with %v", real)
+	}
+}
+
+func TestSecurityLeavesTheRestToTheUser(t *testing.T) {
+	kernel := "Inst linux-image-rpi [1] (2 Debian-Security:13/stable-security [armel])\n"
+	for _, c := range []struct {
+		name, simulate, plan, updateOut string
+		room                            error
+		message                         string // "" = no run is recorded
+	}{
+		{name: "nothing pending", simulate: ""},
+		{name: "only other updates", simulate: "Inst vim [1] (2 Debian:13.9/stable [armel])\n"},
+		{name: "kernel offered", simulate: kernel},
+		{name: "kernel as a dependency", simulate: oneUpdate, plan: oneUpdate + kernel, message: "linux-image-rpi"},
+		{name: "new kernel as a dependency", simulate: oneUpdate, plan: oneUpdate + "Inst flash-kernel (3 Debian:13/stable [all])\n", message: "flash-kernel"},
+		{name: "removal", simulate: oneUpdate, plan: "Remv samba [1]\n" + oneUpdate, message: "odebrání"},
+		{name: "no room", simulate: oneUpdate, plan: oneUpdate, room: errors.New("málo místa"), message: "málo místa"},
+		{name: "old lists", simulate: oneUpdate, plan: oneUpdate, updateOut: "Err:1 http://security.debian.org\n"},
+	} {
+		f := &fakeApt{simulate: c.simulate, plan: c.plan, updateOut: c.updateOut}
+		j := newJob(t, f)
+		j.Room = func(int64) error { return c.room }
+		err := j.Execute(context.Background(), JobSecurity)
+		if (err != nil) != (c.message != "" || c.updateOut != "") {
+			t.Errorf("%s: err %v", c.name, err)
+		}
+		st, _ := Load(j.Dir)
+		if (st.Upgrade != nil) != (c.message != "") || (st.Upgrade != nil && (st.Upgrade.Result != ResultFailed || !strings.Contains(st.Upgrade.Message, c.message))) {
+			t.Errorf("%s: %+v", c.name, st.Upgrade)
+		}
+		for _, call := range f.calls {
+			if strings.Contains(call, " -y ") || strings.HasPrefix(call, "dpkg") {
+				t.Errorf("%s: ran %s", c.name, call)
+			}
+		}
 	}
 }
 

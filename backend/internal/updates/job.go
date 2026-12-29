@@ -25,6 +25,9 @@ type Job struct {
 	Stream   func(line func(string), name string, args ...string) error
 	Now      func() time.Time
 	BootTime func() (time.Time, error)
+	// Room refuses the unattended installation when the disk or the memory is
+	// too small for a download of this size (the helper checks a user's one).
+	Room func(download int64) error
 	// Log receives a one-line summary for the job's journal.
 	Log func(format string, args ...any)
 }
@@ -51,7 +54,68 @@ func (j *Job) Execute(ctx context.Context, job string) error {
 	if job == JobCheck {
 		return j.check(ctx)
 	}
+	if job == JobSecurity {
+		return j.security(ctx)
+	}
 	return j.upgrade()
+}
+
+// security refreshes the lists and installs only what the Debian security
+// archive offers (plus dependencies). It never removes a package, touches a
+// kernel or restarts the NAS; anything unusual is left to the user.
+func (j *Job) security(ctx context.Context) error {
+	if err := j.check(ctx); err != nil {
+		return err // no installation from old lists
+	}
+	st, err := Load(j.Dir)
+	if err != nil {
+		return err
+	}
+	var names []string
+	var download int64
+	for _, p := range st.Packages {
+		if p.Security && !neverPackage(p.Name) {
+			names = append(names, p.Name+"="+p.To)
+			download += p.Size
+		}
+	}
+	if len(names) == 0 || ctx.Err() != nil {
+		return ctx.Err()
+	}
+	install := append([]string{"install", "--only-upgrade", "--no-remove"}, names...)
+	pkgs, err := j.plan(ctx, install)
+	if err == nil {
+		err = j.Room(download)
+	}
+	if err != nil {
+		now := j.Now()
+		st.Upgrade = &Upgrade{StartedAt: now, FinishedAt: &now, Result: ResultFailed, Total: len(names), Auto: true,
+			Message: "Bezpečnostní aktualizace se nenainstalovaly: " + err.Error()}
+		if serr := Save(j.Dir, st); serr != nil {
+			return serr
+		}
+		return err
+	}
+	return j.install(st, &Upgrade{Total: len(pkgs), Auto: true}, install)
+}
+
+// plan simulates the installation and refuses removals and kernels, also when
+// they would come in as a dependency.
+func (j *Job) plan(ctx context.Context, install []string) ([]Package, error) {
+	out, err := j.Run(ctx, "apt-get", apt(append([]string{"-s", "-o", "APT::Get::Show-User-Simulation-Note=false"}, install...)...)...)
+	if err != nil {
+		return nil, fmt.Errorf("apt-get -s: %s", LastLines(out, 2))
+	}
+	for _, l := range strings.Split(string(out), "\n") {
+		if strings.HasPrefix(l, "Remv ") {
+			return nil, errors.New("vyžadují odebrání balíčku")
+		}
+		if f := strings.Fields(l); len(f) > 1 && f[0] == "Inst" && neverPackage(f[1]) {
+			return nil, errors.New("vyžadují balíček jádra nebo zavaděče " + f[1])
+		}
+	}
+	pkgs, _ := ParseSimulation(out)
+	return pkgs, nil
 }
 
 // check refreshes the package lists and computes the pending upgrades.
@@ -122,15 +186,20 @@ func (j *Job) refresh(ctx context.Context, st *State) error {
 	return nil
 }
 
-// upgrade installs everything the last check listed. It is not cancellable:
-// systemd stops the unit with SIGTERM to this process only (KillMode=mixed),
-// dpkg keeps running until it is done.
+// upgrade installs everything the last check listed.
 func (j *Job) upgrade() error {
 	st, err := Load(j.Dir)
 	if err != nil {
 		return err
 	}
-	up := &Upgrade{StartedAt: j.Now(), Result: ResultRunning, Total: len(st.Packages)}
+	return j.install(st, &Upgrade{Total: len(st.Packages)}, []string{"upgrade", "--with-new-pkgs"})
+}
+
+// install runs apt-get with args and records it as up. It is not cancellable:
+// systemd stops the unit with SIGTERM to this process only (KillMode=mixed),
+// dpkg keeps running until it is done.
+func (j *Job) install(st State, up *Upgrade, args []string) error {
+	up.StartedAt, up.Result = j.Now(), ResultRunning
 	st.Upgrade = up
 	if err := Save(j.Dir, st); err != nil {
 		return err
@@ -159,8 +228,7 @@ func (j *Job) upgrade() error {
 				// Progress only: a failed write shows an older count, the final Save reports errors.
 				_ = Save(j.Dir, st)
 			}
-		}, "apt-get", apt("-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold",
-			"upgrade", "--with-new-pkgs")...)
+		}, "apt-get", apt(append([]string{"-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"}, args...)...)...)
 	}
 	now := j.Now()
 	up.FinishedAt = &now

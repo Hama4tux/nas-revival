@@ -658,5 +658,8 @@ var enCatalog = map[string]string{
 	"Klíč RSA musí mít alespoň 2048 bitů.":              "The RSA key must have at least 2048 bits.",                             // internal/tlscert/tlscert.go:200
 	"Klíč ECDSA musí být P-256 nebo P-384.":             "The ECDSA key must be P-256 or P-384.",                                 // internal/tlscert/tlscert.go:204
 	"Soukromý klíč nelze uložit.":                       "The private key cannot be saved.",                                      // internal/tlscert/tlscert.go:216
+	"Bezpečnostní aktualizace se nenainstalovaly: %s":   "Security updates were not installed: %s",                               // internal/updates/job.go
+	"vyžadují odebrání balíčku":                         "they need a package to be removed",                                     // internal/updates/job.go
+	"vyžadují balíček jádra nebo zavaděče %s":           "they need the kernel or boot loader package %s",                        // internal/updates/job.go
 	"Seznam aktualizací nelze spočítat: %s":             "The list of updates cannot be counted: %s",                             // internal/updates/job.go:80
 }

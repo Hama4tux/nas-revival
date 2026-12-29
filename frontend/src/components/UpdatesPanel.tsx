@@ -43,7 +43,7 @@ function LastRun({ s }: { s: UpdatesState }) {
   }
   return (
     <p className="text-sm">
-      <span className="font-medium">{t.lastRun}:</span> {dt(u.finishedAt ?? u.startedAt)}{' '}
+      <span className="font-medium">{u.auto ? t.lastAutoRun : t.lastRun}:</span> {dt(u.finishedAt ?? u.startedAt)}{' '}
       <Badge variant={u.result === 'ok' ? 'success' : 'danger'}>{u.result === 'ok' ? t.ok : t.failed}</Badge>
       {u.result === 'ok' && <span className="text-muted-foreground"> · {t.installed(u.packages?.length ?? u.done)}</span>}
       {u.message && <span className="mt-1 block whitespace-pre-wrap font-mono text-xs text-danger">{u.message}</span>}

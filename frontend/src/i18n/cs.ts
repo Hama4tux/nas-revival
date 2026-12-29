@@ -1136,7 +1136,7 @@ export const cs = {
     confirmConf: 'Vaše úpravy konfiguračních souborů zůstanou zachované.',
     running: 'Instalace běží', progress: (d: number, t: number) => `Nastaveno ${d} z ${t} balíčků`,
     runningCheck: 'Kontrola běží – stahuje se seznam balíčků (obvykle do minuty).',
-    lastRun: 'Poslední instalace', ok: 'Dokončeno', failed: 'Selhalo', installed: (n: number) => `nainstalováno balíčků: ${n}`,
+    lastRun: 'Poslední instalace', lastAutoRun: 'Poslední automatická instalace bezpečnostních aktualizací', ok: 'Dokončeno', failed: 'Selhalo', installed: (n: number) => `nainstalováno balíčků: ${n}`,
     restart: 'Doporučený restart', restartBody: 'Aktualizované knihovny (např. {pkgs}) používají běžící služby. Nové verze se použijí až po restartu NASu (ikona napájení vpravo nahoře).',
     restartGeneric: 'Některý balíček požaduje restart NASu (ikona napájení vpravo nahoře).',
     readOnly: 'Máte jen právo čtení, aktualizace nelze spouštět.',

@@ -3,7 +3,8 @@ Description=NAS Revival Debian updates (%i)
 Documentation=file:///usr/share/doc/nas-revival/adr-0016
 # Started by the helper ("Zkontrolovat", "Nainstalovat") or by nas-revival-updates-check.timer.
 # Runs outside the helper's cgroup, so restarting the helper or the web UI never kills dpkg.
-# The two instances share one lock in the state directory and never run together.
+# @security (the timer) checks and installs only updates from the Debian security archive.
+# The instances share one lock in the state directory and never run together.
 After=network-online.target
 Wants=network-online.target
 

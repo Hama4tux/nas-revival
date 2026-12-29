@@ -25,6 +25,9 @@ import (
 const (
 	JobCheck   = "check"
 	JobUpgrade = "upgrade"
+	// JobSecurity is the nightly check followed by the installation of the
+	// updates from the Debian security archive only.
+	JobSecurity = "security"
 )
 
 // DefaultStateDir is the StateDirectory of nas-revival-updates@.service.
@@ -34,7 +37,29 @@ const DefaultStateDir = "/var/lib/nas-revival-updates"
 func ServiceName(job string) string { return "nas-revival-updates@" + job + ".service" }
 
 // ValidJob reports whether job is a known instance.
-func ValidJob(job string) bool { return job == JobCheck || job == JobUpgrade }
+func ValidJob(job string) bool { return job == JobCheck || job == JobUpgrade || job == JobSecurity }
+
+// Room to install updates: the downloaded .debs, their unpacked files and
+// dpkg's backups, and memory for apt's dependency solver (~60 MB on the NAS).
+const (
+	MinFree   = 300 << 20
+	FreeRatio = 3
+	MinMemory = 128 << 20
+)
+
+// neverPackages are not installed by the unattended job even if apt offered
+// them: the kernel and the boot chain live in NAND and are written by hand
+// (docs/debian/boot.md). apt is already told so by 50-nas-revival-no-kernel.pref.
+var neverPackages = []string{"linux-image-", "linux-headers-", "flash-kernel", "u-boot-"}
+
+func neverPackage(name string) bool {
+	for _, p := range neverPackages {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	return false
+}
 
 // Package is one pending upgrade or new dependency.
 type Package struct {
@@ -61,6 +86,8 @@ type Upgrade struct {
 	Done  int `json:"done"`
 	// Packages installed (name → version) once finished.
 	Packages []string `json:"packages,omitempty"`
+	// Auto: started by the nightly security job, not by a user.
+	Auto bool `json:"auto,omitempty"`
 }
 
 // Upgrade results.

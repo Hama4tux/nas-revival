@@ -1137,7 +1137,7 @@ export const en: Dict = {
     confirmConf: 'Your changes to configuration files will be kept.',
     running: 'Installation in progress', progress: (d: number, t: number) => `Configured ${d} of ${t} packages`,
     runningCheck: 'Check in progress – the package list is being downloaded (usually within a minute).',
-    lastRun: 'Last installation', ok: 'Completed', failed: 'Failed', installed: (n: number) => `packages installed: ${n}`,
+    lastRun: 'Last installation', lastAutoRun: 'Last automatic installation of security updates', ok: 'Completed', failed: 'Failed', installed: (n: number) => `packages installed: ${n}`,
     restart: 'Restart recommended', restartBody: 'Running services use the updated libraries (e.g. {pkgs}). The new versions will be used only after the NAS restarts (power icon at the top right).',
     restartGeneric: 'A package requires a NAS restart (power icon at the top right).',
     readOnly: 'You have read-only access; updates cannot be run.',

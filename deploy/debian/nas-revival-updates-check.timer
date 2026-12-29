@@ -1,12 +1,13 @@
 [Unit]
-Description=Daily check for Debian updates (NAS Revival)
+Description=Nightly Debian security updates (NAS Revival)
 
 [Timer]
-# Only refreshes the package lists and the list of pending updates; nothing is installed.
-OnCalendar=*-*-* 04:40
-RandomizedDelaySec=45min
+# Refreshes the list of updates and installs only those from the Debian security archive: no kernel, no removals,
+# no restart (ADR 0016). Before the backups at 5:00. Check only: Unit=nas-revival-updates@check.service.
+OnCalendar=*-*-* 02:00
+RandomizedDelaySec=15min
 Persistent=true
-Unit=nas-revival-updates@check.service
+Unit=nas-revival-updates@security.service
 
 [Install]
 WantedBy=timers.target

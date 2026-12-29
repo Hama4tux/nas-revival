@@ -101,7 +101,8 @@ func (m *SystemPowerManager) Preflight(ctx context.Context) PowerPreflight {
 	}
 	// The upgrade job runs dpkg --configure -a and apt-get one after the
 	// other; the unit covers the moment between them.
-	if m.packageManagerRunning() || m.unitRunning(ctx, updates.ServiceName(updates.JobUpgrade)) {
+	if m.packageManagerRunning() || m.unitRunning(ctx, updates.ServiceName(updates.JobUpgrade)) ||
+		m.unitRunning(ctx, updates.ServiceName(updates.JobSecurity)) {
 		b = append(b, PowerBlocker{Code: BlockPackageManager})
 	}
 	if m.NetPending != nil && m.NetPending() {
