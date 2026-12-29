@@ -40,7 +40,8 @@ ExecStartPre=+/usr/bin/mkdir -p -m 0755 /etc/systemd/timesyncd.conf.d
 # nas-backup via runuser, rsync/ssh for the connection test (needs the network address families).
 ReadWritePaths=/etc -/var/lib/nas-backup -/var/log/lastlog -/var/log/faillog -/srv -/var/lib/samba -/var/cache/samba -/run/samba -/var/lib/nfs
 Environment=GOMEMLIMIT=16MiB GOGC=50
-MemoryMax=48M
+# Peak with page cache was 41 MB (2026-12-29); the limit is enforced since kernel 6.12.123-nr2.
+MemoryMax=64M
 # Hardening. The helper stays root because it writes /etc/systemd/network and talks
 # to networkd/timesyncd/resolved over D-Bus (AF_UNIX); `ip` needs AF_NETLINK.
 # CapabilityBoundingSet is deliberately not set: networkctl/systemctl/resolvectl go

@@ -34,6 +34,16 @@ ProtectControlGroups=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 RestrictNamespaces=yes
 LockPersonality=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+# No RestrictSUIDSGID=: rsync keeps the setuid and setgid bits of the source.
 SystemCallArchitectures=native
+# @privileged stays allowed: rsync sets groups and ssh calls setresuid, both fail the pull when refused.
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 # One path for the data volume: hardlinks between apps/ and versions/ must not cross a mount (EXDEV).
 ReadWritePaths=/srv/data /run/lock

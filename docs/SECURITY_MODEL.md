@@ -33,6 +33,9 @@ LAN client ──HTTPS──▶ nas-revival (uid nas-revival, sandbox) ──Uni
 | Bounded requests | ≤ 16 KiB JSON, 5 s read deadline, per-op timeout, one config transaction at a time |
 | Audit | every administrative action → structured journald record (`NAS_REVIVAL_AUDIT=1`, `SYSLOG_IDENTIFIER=nas-revival`, fields `AUDIT_ACTION`, `AUDIT_USER`, `AUDIT_CLIENT`, `AUDIT_TARGET`, `AUDIT_RESULT`); no secrets |
 | Helper sandbox | `ProtectSystem=strict` + `ReadWritePaths` (`/etc` since W2.1: the shadow tools need lock/temp files next to `/etc/passwd`; `/srv` since W2.3 for share folders, which are only created under a mounted data volume, never from a request path), `RestrictSUIDSGID` (share folders therefore use no setgid bit), `ProtectHome`, `PrivateTmp` |
+| Web, task and backup sandbox | `SystemCallFilter=@system-service` (web and tasks also without `@privileged`; rsync and ssh in backups need it), `PrivateDevices`, no capabilities. `ProtectProc=invisible` for tasks and backups only: the web's Processes page lists every process |
+| COPY button and USB copy | root without network; the button has no capabilities and reads only input devices, the copy job keeps `CAP_SYS_ADMIN` (mount) and file capabilities, reads only `sd*` block devices and writes only `/srv/data` and its runtime directory |
+| SSH has no systemd sandbox | on purpose: the root console would inherit it and could not administer the NAS |
 
 Helper op naming: `<module>.<verb>` (`network.apply`, `smart.test`, `disk.setPower`, `share.create`,
 `user.setPassword`, `service.restart`, `power.reboot`). Each op declares: required role, validator,
