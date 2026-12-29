@@ -171,7 +171,9 @@ type fileCtx struct {
 	acl    bool
 	// noOwner: FAT, exFAT or NTFS, whose mount options set owner and modes.
 	noOwner bool
-	root    *os.Root
+	// admin may open every folder, also private ones.
+	admin bool
+	root  *os.Root
 }
 
 func (c *fileCtx) close() { c.root.Close() }
@@ -290,7 +292,8 @@ func (m *FileManager) open(user, share string, write bool) (*fileCtx, error) {
 		if err != nil {
 			return nil, notFound("Složka sdílení na disku chybí (svazek není připojený?).")
 		}
-		c := &fileCtx{share: s, access: a, uid: uid, gid: g.GID, user: user, root: r, noOwner: noOwner(ms, s.Path())}
+		c := &fileCtx{share: s, access: a, uid: uid, gid: g.GID, user: user, root: r, noOwner: noOwner(ms, s.Path()),
+			admin: m.isAdmin(db, user)}
 		c.acl = !c.noOwner && m.HasACL(s.Volume)
 		return c, nil
 	}
@@ -384,10 +387,16 @@ func (m *FileManager) List(ctx context.Context, user, share, p string, offset in
 		return FileList{}, err
 	}
 	defer c.close()
-	res, err := listDir(ctx, c.root, p, offset, hideInShare(p))
+	d, err := c.dir(p)
 	if err != nil {
 		return FileList{}, err
 	}
+	defer d.close()
+	res, err := listDir(ctx, d.Root, "", offset, hideInShare(d.rel))
+	if err != nil {
+		return FileList{}, err
+	}
+	res.Path = p
 	return FileList{BrowseResult: res, Share: share, Access: c.access}, nil
 }
 
@@ -404,7 +413,12 @@ func (m *FileManager) Open(ctx context.Context, user, share, p string) (*fileRes
 		return nil, err
 	}
 	defer c.close()
-	fr, err := openRegular(c.root, p)
+	d, err := c.dir(parent(p))
+	if err != nil {
+		return nil, err
+	}
+	defer d.close()
+	fr, err := openRegular(d.Root, path.Base(p))
 	if err == nil {
 		slog.Info("helper: fs.download", "share", share, "user", user)
 	}
@@ -432,19 +446,12 @@ func (m *FileManager) own(c *fileCtx, f *os.File, dir bool) error {
 
 // openDir opens a directory of the share as a descriptor for the *at calls.
 func openDir(c *fileCtx, p string) (*os.File, error) {
-	name := p
-	if name == "" {
-		name = "."
-	}
-	d, err := c.root.Open(name)
+	d, err := c.dir(p)
 	if err != nil {
-		return nil, notFound("Složka neexistuje.")
+		return nil, err
 	}
-	if st, err := d.Stat(); err != nil || !st.IsDir() {
-		d.Close()
-		return nil, invalid("path", "Cesta není složka.")
-	}
-	return d, nil
+	d.Root.Close()
+	return d.f, nil
 }
 
 // Mkdir creates a folder (FS-02).
@@ -460,8 +467,12 @@ func (m *FileManager) Mkdir(ctx context.Context, user, share, dir, name string) 
 		return struct{}{}, err
 	}
 	defer c.close()
-	p := join(dir, name)
-	if err := c.root.Mkdir(p, 0o770); err != nil {
+	in, err := c.dir(dir)
+	if err != nil {
+		return struct{}{}, err
+	}
+	defer in.close()
+	if err := in.Mkdir(name, 0o770); err != nil {
 		if errors.Is(err, fs.ErrExist) {
 			return struct{}{}, existsErr("Položka s tímto názvem už existuje.")
 		}
@@ -470,13 +481,13 @@ func (m *FileManager) Mkdir(ctx context.Context, user, share, dir, name string) 
 		}
 		return struct{}{}, internalErr("Složku nelze vytvořit.")
 	}
-	d, err := c.root.OpenFile(p, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_DIRECTORY, 0)
+	d, err := in.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_DIRECTORY, 0)
 	if err == nil {
 		err = m.own(c, d, true)
 		d.Close()
 	}
 	if err != nil {
-		c.root.Remove(p)
+		in.Remove(name)
 		return struct{}{}, internalErr("Složce nelze nastavit vlastníka.")
 	}
 	slog.Info("helper: fs.mkdir", "share", share, "user", user)
@@ -518,15 +529,18 @@ func (m *FileManager) Rename(ctx context.Context, user, share, p, name string) (
 		return struct{}{}, err
 	}
 	defer c.close()
-	d, err := openDir(c, parent(p))
+	d, err := c.dir(parent(p))
 	if err != nil {
 		return struct{}{}, err
 	}
-	defer d.Close()
+	defer d.close()
+	if err := c.checkItem(d, path.Base(p)); err != nil {
+		return struct{}{}, err
+	}
 	if path.Base(p) == name {
 		return struct{}{}, nil
 	}
-	if err := renameNoReplace(d, path.Base(p), d, name); err != nil {
+	if err := renameNoReplace(d.f, path.Base(p), d.f, name); err != nil {
 		return struct{}{}, renameErr(err)
 	}
 	slog.Info("helper: fs.rename", "share", share, "user", user)
@@ -582,12 +596,14 @@ func (m *FileManager) Move(ctx context.Context, user, share string, paths []stri
 			res.Done++
 			continue
 		}
-		from, err := openDir(c, parent(p))
+		from, err := c.dir(parent(p))
 		if err == nil {
-			if rerr := renameNoReplace(from, path.Base(p), to, path.Base(p)); rerr != nil {
-				err = renameErr(rerr)
+			if err = c.checkItem(from, path.Base(p)); err == nil {
+				if rerr := renameNoReplace(from.f, path.Base(p), to, path.Base(p)); rerr != nil {
+					err = renameErr(rerr)
+				}
 			}
-			from.Close()
+			from.close()
 		}
 		if err != nil {
 			res.Failed = append(res.Failed, itemErr(p, err))
@@ -634,10 +650,15 @@ func (m *FileManager) Delete(ctx context.Context, user, share string, paths []st
 }
 
 func (m *FileManager) remove(c *fileCtx, p string) error {
-	if _, err := c.root.Lstat(p); err != nil {
-		return notFound("Položka neexistuje.")
+	d, err := c.dir(parent(p))
+	if err != nil {
+		return err
 	}
-	if err := c.root.RemoveAll(p); err != nil {
+	defer d.close()
+	if err := c.checkItem(d, path.Base(p)); err != nil {
+		return err
+	}
+	if err := d.RemoveAll(path.Base(p)); err != nil {
 		return internalErr("Položku nelze smazat.")
 	}
 	return nil
@@ -674,31 +695,34 @@ func (m *FileManager) mkdirOwned(c *fileCtx, p string, mode fs.FileMode, uid int
 }
 
 func (m *FileManager) recycle(ctx context.Context, c *fileCtx, p string) error {
-	if _, err := c.root.Lstat(p); err != nil {
-		return notFound("Položka neexistuje.")
+	from, err := c.dir(parent(p))
+	if err != nil {
+		return err
+	}
+	defer from.close()
+	if err := c.checkItem(from, path.Base(p)); err != nil {
+		return err
 	}
 	// .recycle itself is shared by all users (each has a 0700 folder in it).
 	if err := m.mkdirOwned(c, recycleDirName, 0o770, 0); err != nil {
 		return err
 	}
-	bin := join(join(recycleDirName, c.user), parent(p))
+	bin := path.Join(recycleDirName, c.user, parent(p))
 	if err := m.mkdirOwned(c, bin, 0o700, c.uid); err != nil {
 		return err
 	}
-	from, err := openDir(c, parent(p))
+	to, err := c.dirUnchecked(bin)
 	if err != nil {
 		return err
 	}
-	defer from.Close()
-	to, err := openDir(c, bin)
-	if err != nil {
-		return err
+	defer to.close()
+	if to.rel != bin {
+		return internalErr("Koš nelze použít.") // replaced by a link meanwhile
 	}
-	defer to.Close()
 	base := path.Base(p)
 	target := base
 	for n := 1; ; n++ {
-		err = renameNoReplace(from, base, to, target)
+		err = renameNoReplace(from.f, base, to.f, target)
 		if !errors.Is(err, fs.ErrExist) || n > 99 {
 			break
 		}
@@ -761,12 +785,12 @@ func (m *FileManager) UploadOpen(ctx context.Context, user, share, dir, name str
 		return nil, err
 	}
 	defer c.close()
-	d, err := openDir(c, dir)
+	d, err := c.dir(dir)
 	if err != nil {
 		return nil, err
 	}
-	defer d.Close()
-	if st, err := c.root.Lstat(join(dir, name)); err == nil {
+	defer d.close()
+	if st, err := d.Lstat(name); err == nil {
 		if !overwrite {
 			return nil, existsErr("Soubor s tímto názvem už existuje.")
 		}
@@ -774,7 +798,7 @@ func (m *FileManager) UploadOpen(ctx context.Context, user, share, dir, name str
 			return nil, existsErr("Pod tímto názvem je složka nebo odkaz; přepsat lze jen soubor.")
 		}
 	}
-	if free, err := m.Statfs(d); err == nil && uint64(size)+uploadReserve > free {
+	if free, err := m.Statfs(d.f); err == nil && uint64(size)+uploadReserve > free {
 		return nil, invalid("size", "Na svazku není dost místa.")
 	}
 	b := make([]byte, 16)
@@ -782,14 +806,14 @@ func (m *FileManager) UploadOpen(ctx context.Context, user, share, dir, name str
 		return nil, internalErr("Interní chyba.")
 	}
 	token := hex.EncodeToString(b)
-	tmp := join(dir, uploadPrefix+token)
-	f, err := c.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0o600)
+	tmp := uploadPrefix + token
+	f, err := d.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0o600)
 	if err != nil {
 		return nil, internalErr("Soubor nelze vytvořit.")
 	}
 	if err := m.own(c, f, false); err != nil {
 		f.Close()
-		c.root.Remove(tmp)
+		d.Remove(tmp)
 		return nil, internalErr("Souboru nelze nastavit vlastníka.")
 	}
 	return &fileResult{meta: UploadTicket{Token: token}, f: f}, nil
@@ -798,12 +822,12 @@ func (m *FileManager) UploadOpen(ctx context.Context, user, share, dir, name str
 // uploadTemp finds the temporary file of token. The token is 128 random bits
 // that stay inside the web process (one HTTP request is one upload), and the
 // caller needs write access to the share anyway.
-func uploadTemp(c *fileCtx, dir, token string) (string, error) {
+func uploadTemp(d *shareDir, token string) (string, error) {
 	if !uploadTokenRe.MatchString(token) {
 		return "", invalid("token", "Neplatné nahrávání.")
 	}
-	tmp := join(dir, uploadPrefix+token)
-	st, err := c.root.Lstat(tmp)
+	tmp := uploadPrefix + token
+	st, err := d.Lstat(tmp)
 	if err != nil || !st.Mode().IsRegular() {
 		return "", notFound("Nahrávání neexistuje.")
 	}
@@ -824,26 +848,26 @@ func (m *FileManager) UploadCommit(ctx context.Context, user, share, dir, token,
 		return struct{}{}, err
 	}
 	defer c.close()
-	tmp, err := uploadTemp(c, dir, token)
+	d, err := c.dir(dir)
 	if err != nil {
 		return struct{}{}, err
 	}
-	d, err := openDir(c, dir)
+	defer d.close()
+	tmp, err := uploadTemp(d, token)
 	if err != nil {
 		return struct{}{}, err
 	}
-	defer d.Close()
 	if overwrite {
-		if st, err := c.root.Lstat(join(dir, name)); err == nil && !st.Mode().IsRegular() {
-			c.root.Remove(tmp)
+		if st, err := d.Lstat(name); err == nil && !st.Mode().IsRegular() {
+			d.Remove(tmp)
 			return struct{}{}, existsErr("Pod tímto názvem je složka nebo odkaz; přepsat lze jen soubor.")
 		}
-		err = unix.Renameat(int(d.Fd()), path.Base(tmp), int(d.Fd()), name)
+		err = unix.Renameat(int(d.f.Fd()), tmp, int(d.f.Fd()), name)
 	} else {
-		err = renameNoReplace(d, path.Base(tmp), d, name)
+		err = renameNoReplace(d.f, tmp, d.f, name)
 	}
 	if err != nil {
-		c.root.Remove(tmp)
+		d.Remove(tmp)
 		return struct{}{}, renameErr(err)
 	}
 	slog.Info("helper: fs.upload", "share", share, "overwrite", overwrite, "user", user)
@@ -860,11 +884,16 @@ func (m *FileManager) UploadAbort(ctx context.Context, user, share, dir, token s
 		return struct{}{}, err
 	}
 	defer c.close()
-	tmp, err := uploadTemp(c, dir, token)
+	d, err := c.dir(dir)
 	if err != nil {
 		return struct{}{}, err
 	}
-	c.root.Remove(tmp)
+	defer d.close()
+	tmp, err := uploadTemp(d, token)
+	if err != nil {
+		return struct{}{}, err
+	}
+	d.Remove(tmp)
 	return struct{}{}, nil
 }
 

@@ -26,6 +26,10 @@
 - New names follow Windows-safe rules (no `/ \ : * ? " < > |`, no leading/trailing space, no trailing
   dot, ≤ 255 bytes). Renames and moves use `renameat2(RENAME_NOREPLACE)`; existing names are never
   overwritten except by an upload with explicit overwrite of a regular file.
+- Because the helper reads as root, every operation opens its folder first and checks what was really opened
+  (`filesdir.go`): not the recycle bin, and no folder up to the share root that is private to somebody else (another
+  owner, no group or other access). Links inside the share keep working. Administrators may open private folders
+  (they could grant themselves the access), but not the bin.
 - Delete moves to `.recycle/<user>/<path>` (Samba layout and `Copy #n of` naming, mtime set to the
   deletion time so the recycle task counts from it) when the share has a bin, else removes for good
   (the UI says so). Batches take at most 100 paths and report per-item failures.
