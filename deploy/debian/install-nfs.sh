@@ -43,6 +43,8 @@ chmod 0644 "$conf"
 getent group nas-nfs >/dev/null || groupadd --system nas-nfs
 # NFSv4 needs no statd; masking keeps nfs-server's Wants= from starting it.
 systemctl mask --now rpc-statd.service rpc-statd-notify.service
+# pNFS block layout client daemon (root); the NAS is only a server.
+systemctl mask --now nfs-blkmap.service
 # rpcbind only for Proxmox's online check (see top): TCP IPv4 and the local socket, no UDP (reflection).
 # An empty ListenStream= resets every listener of the packaged unit. Older installs masked rpcbind.
 mkdir -p /etc/systemd/system/rpcbind.socket.d
