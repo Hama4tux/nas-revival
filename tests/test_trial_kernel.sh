@@ -84,6 +84,13 @@ erase b write b "
 check "backup = A, A and env untouched" "$(same "$SLOT_B" "$T/a0") $(same "$SLOT_A" "$T/a0") $(same "$ENV_DEV" "$T/env0")" "same same same"
 reset; RUNNING=6.12.2-nr1; check "restore-backup refused when A is not running" "$(rc restore_backup; cat "$T/log")" 1
 
+reset; check "rearm refused when B holds another kernel" "$(rc rearm "$T/new/uImage"; cat "$T/log")" 1
+cp "$T/new/uImage" "$SLOT_B"; RUNNING=6.12.2-nr1
+check "rearm writes only the environment" "$(rc rearm "$T/new/uImage"; tr '\n' ' ' < "$T/log")" "0
+erase env write env "
+check "rearm: armed, slots untouched" "$(env_get "$ENV_DEV" bootcmd | cut -c1-30) $(same "$SLOT_A" "$T/a0") $(same "$SLOT_B" "$T/new/uImage")" "setenv bootcmd run bootdeb; sa same same"
+: > "$T/log"; check "rearm refused while armed" "$(rc rearm "$T/new/uImage"; cat "$T/log")" 1
+
 reset; BREAK_ENV=1
 arm 0 "$T/new/uImage" "$T/new/m.tgz" >/dev/null 2>&1; check "bad environment write fails" "$?" 1
 check "original environment restored" "$(same "$ENV_DEV" "$T/env0")" same

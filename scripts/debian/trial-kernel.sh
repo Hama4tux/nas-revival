@@ -6,6 +6,7 @@
 # `promote` (only while the new kernel runs) writes it to slot A, verifies, then puts the old one to slot B.
 # Never reboots. Every command except --check writes NAND and needs the owner's consent.
 # Usage: trial-kernel.sh --check|arm <uImage> <modules-<release>.tar.gz>
+#        trial-kernel.sh rearm <uImage>   (one more trial of the kernel already in slot B)
 #        trial-kernel.sh disarm|promote|restore-backup   (restore-backup: copy A to B after a failed trial)
 # Tests: tests/test_trial_kernel.sh (TRIAL_KERNEL_LIB=1 = functions only).
 set -euo pipefail
@@ -104,6 +105,17 @@ restore_backup() {
   sync; echo "slot B = copy of slot A ($(uimage_name "$WORK/a.img"))"
 }
 
+# rearm IMG: one more trial boot of the kernel already in slot B; only the environment is written.
+rearm() {
+  check_env "$NORMAL" || return 1
+  uimage_fits "$1" || return 1
+  load_slot "$SLOT_A" "$WORK/a.img" && load_slot "$SLOT_B" "$WORK/b.img" || { echo "unreadable slot" >&2; return 1; }
+  cmp -s "$1" "$WORK/b.img" || { echo "slot B does not hold $1" >&2; return 1; }
+  if cmp -s "$WORK/a.img" "$WORK/b.img"; then echo "slot A holds the same kernel, nothing to try" >&2; return 1; fi
+  set_bootcmd "$TRIAL" || return 1
+  echo "armed: the next boot tries $(uimage_name "$WORK/b.img") once, every later one starts $(uimage_name "$WORK/a.img")"
+}
+
 [ "${TRIAL_KERNEL_LIB:-}" = 1 ] && return 0
 
 [ "$(id -u)" -eq 0 ] || die "run as root"
@@ -117,5 +129,6 @@ case "${1:-} $#" in
   "disarm 1") check_env "$TRIAL"; set_bootcmd "$NORMAL"; echo "disarmed" ;;
   "promote 1") promote ;;
   "restore-backup 1") restore_backup ;;
-  *) die "usage: $0 --check|arm <uImage> <modules.tar.gz> | disarm | promote | restore-backup" ;;
+  "rearm 2") rearm "$(realpath "$2")" ;;
+  *) die "usage: $0 --check|arm <uImage> <modules.tar.gz> | disarm | promote | restore-backup | rearm <uImage>" ;;
 esac
