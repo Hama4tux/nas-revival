@@ -116,7 +116,8 @@ exceed 0x5f8000 bytes**; the build and both update scripts now refuse a larger o
 cannot show this, `scripts/debian/qemu-bootm.sh` does: it copies the image like `bootm` from a stub at 0x600000. The
 same test kernel started when padded to the size of 6.12.119-nr1 and stayed silent at the size of 6.12.123-nr1.
 6.12.123-nr2 has the same options but XZ compression (4.5 MB, ends at 0x45cb84); on 2026-12-29 it
-booted on the NAS 3 times out of 3 (two reboots, one full power-off). `rearm <uImage>` repeats a trial without writing a slot. The QEMU kernel is the same source and
+booted on the NAS 3 times out of 3 (two reboots, one full power-off). `rearm <uImage>` repeats a trial without writing a slot.
+Promoted the same day: slot A = 6.12.123-nr2, slot B = 6.12.119-nr1, booted from slot A. The QEMU kernel is the same source and
 .config plus `ARCH_VERSATILE SERIAL_AMBA_PL011(_CONSOLE) PCI_VERSATILE SCSI_SYM53C8XX_2 BLK_DEV_SD`, without
 `ARCH_MVEBU ARCH_ORION5X SOUND DRM WLAN MODULES`.
 
