@@ -18,5 +18,19 @@ d=/srv/data/nrt-files
 echo '--- on disk (root):'
 stat -c '%U:%G %a %n' \"\$d/Složka\" \"\$d/Cíl\" \"\$d/.recycle\" \"\$d/.recycle/nrt-fu\" \"\$d/.recycle/nrt-fu/Cíl/renamed.bin\" || rc=1
 ls -A \"\$d\" | grep -q '^.nas-upload-' && { echo 'FAIL temporary upload file left'; rc=1; }
+# Another user's private folder: through a link to the bin, a renamed bin and directly (docs/adr/0009).
+if [ -d \"\$d/.recycle\" ]; then
+  install -d -m 0770 -g nas-users \"\$d/renamed\"
+  for b in .recycle renamed; do install -d -m 0700 \"\$d/\$b/other\"; echo x > \"\$d/\$b/other/secret.txt\"; done
+  ln -s .recycle \"\$d/x\"; ln -s Cíl \"\$d/good\"
+  as() { runuser -u nas-revival -- helper-call -user nrt-fu \"\$1\" \"\$2\" >/dev/null 2>&1; }
+  for p in x x/other renamed/other; do
+    as fs.list \"{\\\"share\\\":\\\"nrt-files\\\",\\\"path\\\":\\\"\$p\\\"}\" && { echo \"FAIL listed \$p\"; rc=1; } || echo \"ok   refused \$p\"
+    as fs.mkdir \"{\\\"share\\\":\\\"nrt-files\\\",\\\"path\\\":\\\"\$p\\\",\\\"name\\\":\\\"n\\\"}\" && { echo \"FAIL mkdir in \$p\"; rc=1; }
+  done
+  for p in renamed good; do
+    as fs.list \"{\\\"share\\\":\\\"nrt-files\\\",\\\"path\\\":\\\"\$p\\\"}\" && echo \"ok   listed \$p\" || { echo \"FAIL \$p does not open\"; rc=1; }
+  done
+fi
 runuser -u nas-revival -- /tmp/nr-e2e-files -cleanup || rc=1
 rm -f /tmp/nr-e2e-files; exit \$rc"
