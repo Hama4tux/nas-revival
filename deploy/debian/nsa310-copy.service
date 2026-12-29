@@ -10,3 +10,27 @@ IOSchedulingClass=idle
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes
+# The stick is untrusted: root only keeps what mounting it and writing the copy needs.
+# No ProtectKernelTunables=: the script writes the LEDs and device/delete in /sys.
+ProtectSystem=strict
+ReadWritePaths=/srv/data -/run/blkid
+# Mount point of the stick (MNT in nsa310-copy).
+RuntimeDirectory=nsa310-copy
+RuntimeDirectoryMode=0700
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_CHOWN
+DevicePolicy=closed
+DeviceAllow=block-sd r
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount
+SystemCallErrorNumber=EPERM
