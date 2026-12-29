@@ -59,5 +59,6 @@ data restore → verify with TEST_PLAN smoke tests.
 
 - No NAND/bootloader flash from the regular UI without a separate design (only the kernel slot update
   UPD-04 with A→B copy, write one slot, readback verify, boot-once).
-- No automatic `saveenv` / `fw_setenv` until writing mtd1 from Linux is qualified.
+- No automatic `saveenv` / `fw_setenv`. Writing mtd1 from Linux worked twice (2026-12-25, 2026-12-29, `trial-kernel.sh`),
+  each time with the owner's consent, a backup and a readback; the fallback after a damaged environment is untested.
 - No automatic filesystem repair or formatting on discovery.
